@@ -1,0 +1,1856 @@
+<!doctype html>
+<html lang="pt-BR" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover" />
+<title>Lunaris — Controle Financeiro Inteligente</title>
+<meta name="description" content="Lunaris — O controle que transforma sua vida financeira." />
+<meta name="theme-color" content="#131826" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23131826'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2300F0FF' stroke-width='3' stroke-dasharray='90 30'/%3E%3Cpath d='M26 22 L26 42 L40 42' stroke='%2300F0FF' stroke-width='4' fill='none' stroke-linecap='square'/%3E%3Crect x='13' y='13' width='4' height='4' fill='%23FF4D6D'/%3E%3C/svg%3E" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: { extend: {
+    colors: {
+      bg:    { DEFAULT:'#131826', deep:'#0B0F1A', card:'#1E2333', soft:'#232940' },
+      neon:  { cyan:'#00F0FF', blue:'#0D6EFD', purple:'#7B5CFF', coral:'#FF4D6D', orange:'#FF9E3D' },
+      brand: { 50:'#e0fbff',100:'#b8f8ff',200:'#80efff',300:'#33e3ff',400:'#00F0FF',500:'#00d4e0',600:'#00aac0',700:'#0089a0',800:'#0d6efd',900:'#1e2333' },
+      coral: { 400:'#ff7090',500:'#FF4D6D',600:'#e63660' },
+      purple:{ 400:'#9a82ff',500:'#7B5CFF',600:'#6048d6' }
+    },
+    fontFamily: { sans: ['Inter','ui-sans-serif','system-ui','sans-serif'], display: ['Inter','ui-sans-serif','system-ui','sans-serif'] },
+    keyframes: {
+      'glow-pulse': { '0%,100%':{filter:'drop-shadow(0 0 6px #00F0FF) drop-shadow(0 0 14px rgba(0,240,255,0.45))'}, '50%':{filter:'drop-shadow(0 0 10px #7B5CFF) drop-shadow(0 0 22px rgba(123,92,255,0.55))'} },
+      'float': { '0%,100%':{transform:'translateY(0)'}, '50%':{transform:'translateY(-8px)'} },
+      'fade-in': { from:{opacity:0}, to:{opacity:1} },
+      'slide-up': { from:{opacity:0,transform:'translateY(14px)'}, to:{opacity:1,transform:'translateY(0)'} },
+      'pulse-soft': { '0%,100%':{boxShadow:'0 0 0 0 rgba(0,240,255,0.40)'}, '50%':{boxShadow:'0 0 0 16px rgba(0,240,255,0)'} },
+      'shimmer': { from:{backgroundPosition:'-200% 0'}, to:{backgroundPosition:'200% 0'} }
+    },
+    animation: {
+      'glow-pulse':'glow-pulse 3s ease-in-out infinite',
+      'float':'float 6s ease-in-out infinite',
+      'fade-in':'fade-in .5s ease-out both',
+      'slide-up':'slide-up .5s cubic-bezier(.2,.8,.2,1) both',
+      'pulse-soft':'pulse-soft 2.4s ease-in-out infinite'
+    }
+  }}
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  html,body,#root{height:100%}
+  :root{ --bg:#131826; --bg-deep:#0B0F1A; --card:#1E2333; --neon-cyan:#00F0FF; --neon-blue:#0D6EFD; --neon-purple:#7B5CFF; --neon-coral:#FF4D6D; --neon-orange:#FF9E3D; --white-soft:#F4F7FF }
+  html.dark{color-scheme:dark}
+  html.light{color-scheme:light}
+  body{font-family:'Inter',ui-sans-serif,system-ui,sans-serif;background:var(--bg);color:var(--white-soft);letter-spacing:.005em;-webkit-font-smoothing:antialiased}
+  html.light body{background:#f6f8fc;color:#0f172a}
+  /* Native select options usable on dark theme */
+  html.dark select option{background:#1E2333;color:#F4F7FF}
+  html.dark select{color-scheme:dark}
+
+  /* Backgrounds */
+  .grid-bg{background-image:radial-gradient(rgba(0,240,255,0.10) 1px,transparent 1px),radial-gradient(rgba(123,92,255,0.08) 1px,transparent 1px);background-size:32px 32px,64px 64px;background-position:0 0,16px 16px}
+
+  /* Glassmorphism */
+  .glass{background:linear-gradient(180deg,rgba(255,255,255,0.04) 0%,rgba(255,255,255,0.02) 100%);border:1px solid rgba(255,255,255,0.08);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:0 8px 40px -12px rgba(0,240,255,0.10),inset 0 1px 0 rgba(255,255,255,0.05)}
+  html.light .glass{background:rgba(255,255,255,0.85);border-color:rgba(15,23,42,0.08);box-shadow:0 8px 32px -12px rgba(15,23,42,0.12)}
+  .glass-strong{background:linear-gradient(180deg,rgba(255,255,255,0.07) 0%,rgba(255,255,255,0.03) 100%);border:1px solid rgba(255,255,255,0.12);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);box-shadow:0 12px 56px -16px rgba(0,240,255,0.20),inset 0 1px 0 rgba(255,255,255,0.07)}
+  html.light .glass-strong{background:rgba(255,255,255,0.92);border-color:rgba(15,23,42,0.1)}
+
+  /* Glow */
+  .glow{box-shadow:0 0 60px rgba(0,240,255,0.20)}
+  .glow-purple{box-shadow:0 0 50px rgba(123,92,255,0.25)}
+  .glow-coral{box-shadow:0 0 40px rgba(255,77,109,0.22)}
+  .text-glow{text-shadow:0 0 18px rgba(0,240,255,0.50)}
+  .logo-glow{animation:glow-pulse 3s ease-in-out infinite}
+
+  /* Gradient text + buttons */
+  .gradient-text{background:linear-gradient(135deg,#00F0FF 0%,#7B5CFF 55%,#FF4D6D 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .gradient-bg{background:linear-gradient(135deg,#FF4D6D 0%,#7B5CFF 100%)}
+  .gradient-cb{background:linear-gradient(135deg,#00F0FF 0%,#0D6EFD 100%)}
+  .gradient-full{background:linear-gradient(135deg,#00F0FF 0%,#7B5CFF 55%,#FF4D6D 100%)}
+
+  /* Buttons */
+  .btn-neon{position:relative;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease}
+  .btn-neon:hover{transform:translateY(-1px);box-shadow:0 10px 30px -10px rgba(0,240,255,0.55),0 0 0 1px rgba(0,240,255,0.45) inset}
+  .btn-neon::after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,0.20) 50%,transparent 70%);transform:translateX(-100%);transition:transform .6s ease}
+  .btn-neon:hover::after{transform:translateX(100%)}
+
+  /* Typography premium */
+  .tracking-premium{letter-spacing:0.18em}
+  .tracking-hero{letter-spacing:0.22em}
+
+  /* Drawer */
+  .drawer-bg{transition:opacity .25s ease}
+  .drawer-pane{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+
+  /* Scrollbar */
+  .scrollbar-thin::-webkit-scrollbar{width:6px;height:6px}
+  .scrollbar-thin::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:3px}
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover{background:rgba(0,240,255,0.4)}
+
+  /* Particles */
+  .particle{position:absolute;border-radius:9999px;pointer-events:none;opacity:.5}
+  @keyframes float-p{0%{transform:translate(0,0)}50%{transform:translate(8px,-12px)}100%{transform:translate(0,0)}}
+
+  /* Loader */
+  .loader-ring{width:64px;height:64px;border-radius:9999px;border:2px solid rgba(0,240,255,0.15);border-top-color:#00F0FF;animation:spin 1.2s linear infinite}
+
+  /* Smooth */
+  .smooth{transition:all .25s cubic-bezier(.2,.8,.2,1)}
+  .hover-lift:hover{transform:translateY(-2px)}
+
+  /* Boot screen */
+  #boot{position:fixed;inset:0;background:radial-gradient(ellipse at center,#1a2148 0%,#0b0f1a 70%);display:flex;align-items:center;justify-content:center;z-index:9999;transition:opacity .6s ease}
+  #boot.gone{opacity:0;pointer-events:none}
+
+  /* Inputs */
+  input:focus,select:focus,textarea:focus,button:focus-visible{outline:none;box-shadow:0 0 0 2px rgba(0,240,255,0.55);border-color:rgba(0,240,255,0.6)}
+  details summary::-webkit-details-marker{display:none}
+
+  /* Chart glow */
+  .chart-glow{filter:drop-shadow(0 0 6px rgba(0,240,255,0.55))}
+  .num-anim{font-variant-numeric:tabular-nums}
+
+  /* Hide light mode in dark / vice versa */
+  html.dark .light-only{display:none}
+  html.light .dark-only{display:none}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="boot">
+  <div class="flex flex-col items-center gap-4 animate-fade-in">
+    <svg width="84" height="84" viewBox="0 0 100 100" class="logo-glow">
+      <defs>
+        <linearGradient id="bl" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00F0FF"/><stop offset="100%" stop-color="#7B5CFF"/></linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="34" fill="none" stroke="url(#bl)" stroke-width="3" stroke-dasharray="140 80" stroke-linecap="round" transform="rotate(-30 50 50)"/>
+      <circle cx="50" cy="50" r="34" fill="none" stroke="#FF4D6D" stroke-width="3" stroke-dasharray="22 200" stroke-dashoffset="-200" stroke-linecap="round" transform="rotate(-30 50 50)"/>
+      <path d="M40 30 L40 70 L65 70" stroke="url(#bl)" stroke-width="7" fill="none" stroke-linecap="square"/>
+    </svg>
+    <div class="font-display font-extrabold text-2xl tracking-hero gradient-text">LUNARIS</div>
+    <div class="text-[10px] tracking-premium text-brand-400">CONTROLE FINANCEIRO INTELIGENTE</div>
+    <div class="loader-ring mt-4"></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updateProfile }
+  from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js'
+import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, getDocs, query, where, serverTimestamp }
+  from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js'
+import React, { useState, useEffect, useMemo, useContext, createContext, useRef } from 'https://esm.sh/react@18.3.1'
+import { createRoot } from 'https://esm.sh/react-dom@18.3.1/client'
+import htm from 'https://esm.sh/htm@3.1.1'
+
+const html = htm.bind(React.createElement)
+
+// ---- Firebase ----
+const firebaseConfig = {
+  apiKey: "AIzaSyDjFVekL_o3hu1MYxg2WPfCyeyGYpPGRVs",
+  authDomain: "lua-financas.firebaseapp.com",
+  projectId: "lua-financas",
+  storageBucket: "lua-financas.firebasestorage.app",
+  messagingSenderId: "843218646599",
+  appId: "1:843218646599:web:820576dc8bf318c9012362"
+}
+const app = initializeApp(firebaseConfig)
+const auth = getAuth(app)
+const db = getFirestore(app)
+const googleProvider = new GoogleAuthProvider()
+
+// ---- Theme ----
+function useTheme() {
+  const [theme, setTheme] = useState(() => localStorage.getItem('lunaris.theme') || 'dark')
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+    document.documentElement.classList.toggle('light', theme === 'light')
+    localStorage.setItem('lunaris.theme', theme)
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme==='dark' ? '#131826' : '#f6f8fc')
+  }, [theme])
+  return [theme, setTheme]
+}
+
+// ---- Helpers ----
+const MONTHS = ['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO']
+const MONTHS_SHORT = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez']
+const TIPOS_GASTO = ['ESSENCIAL','MORADIA','ALIMENTACAO','TRANSPORTE','SAUDE','EDUCACAO','LAZER','INVESTIMENTO','FUTIL','OUTRO']
+const FORMAS_PAG = ['SALARIO','VALE','PIX','CARTAO_CREDITO','CARTAO_DEBITO','BOLETO','OUTRO']
+const fmtBRL = (v) => { if (v==null||v==='') return '—'; const n=Number(v); if(Number.isNaN(n)) return String(v); return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}) }
+const fmtDate = (s) => { if(!s) return '—'; try{ const d=new Date(s); if(Number.isNaN(d.getTime())) return s; return d.toLocaleDateString('pt-BR') }catch{return s} }
+const todayISO = () => new Date().toISOString().slice(0,10)
+const isPastDue = (b) => { if (!b||b.status==='PAGO'||!b.vencimento) return false; const d=new Date(b.vencimento); if (Number.isNaN(d.getTime())) return false; return d < new Date(new Date().toDateString()) }
+const computedStatus = (b) => isPastDue(b) ? 'ATRASADO' : (b.status || 'EM ABERTO')
+const daysToDue = (b) => { if(!b?.vencimento) return null; const d=new Date(b.vencimento); if(Number.isNaN(d.getTime())) return null; const t=new Date(new Date().toDateString()); return Math.round((d-t)/(1000*60*60*24)) }
+const addMonthsISO = (iso, n) => { if(!iso) return null; const d=new Date(iso); if(Number.isNaN(d.getTime())) return iso; d.setMonth(d.getMonth()+n); return d.toISOString().slice(0,10) }
+
+// ---- Logo ----
+function Logo({ size=44, animated=true }) {
+  return html`<svg class=${animated?'logo-glow':''} width=${size} height=${size} viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="lg-l" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00F0FF"/><stop offset="55%" stop-color="#7B5CFF"/><stop offset="100%" stop-color="#FF4D6D"/></linearGradient>
+      <linearGradient id="lg-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00F0FF"/><stop offset="100%" stop-color="#7B5CFF"/></linearGradient>
+    </defs>
+    <circle cx="50" cy="50" r="34" fill="none" stroke="url(#lg-r)" stroke-width="3" stroke-dasharray="140 80" stroke-linecap="round" transform="rotate(-30 50 50)" />
+    <circle cx="50" cy="50" r="34" fill="none" stroke="#FF4D6D" stroke-width="3" stroke-dasharray="22 200" stroke-dashoffset="-200" stroke-linecap="round" transform="rotate(-30 50 50)" />
+    <path d="M40 30 L40 70 L65 70" stroke="url(#lg-l)" stroke-width="7" fill="none" stroke-linecap="square" />
+    <rect x="20" y="20" width="5" height="5" fill="#00F0FF"/>
+    <rect x="74" y="74" width="5" height="5" fill="#FF4D6D"/>
+    <rect x="78" y="18" width="3" height="3" fill="#7B5CFF"/>
+    <rect x="20" y="78" width="3" height="3" fill="#FF9E3D"/>
+  </svg>`
+}
+
+// ---- Effects: particles, mouse glow, animated number ----
+function Particles({ count=20 }) {
+  const items = useMemo(() => Array.from({length:count}, (_,i) => ({ id:i, x:Math.random()*100, y:Math.random()*100, s:2+Math.random()*4, d:4+Math.random()*8, delay:-Math.random()*8, color:['#00F0FF','#7B5CFF','#FF4D6D'][i%3] })), [count])
+  return html`<div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+    ${items.map(p => html`<span key=${p.id} class="particle" style=${{left:`${p.x}%`,top:`${p.y}%`,width:`${p.s}px`,height:`${p.s}px`,background:p.color,boxShadow:`0 0 ${p.s*4}px ${p.color}`,animation:`float-p ${p.d}s ease-in-out ${p.delay}s infinite`}}/>`)}
+  </div>`
+}
+function MouseGlow() {
+  const [pos, setPos] = useState({x:-1000, y:-1000})
+  useEffect(() => { const m = (e) => setPos({x:e.clientX, y:e.clientY}); window.addEventListener('mousemove', m, {passive:true}); return () => window.removeEventListener('mousemove', m) }, [])
+  return html`<div aria-hidden="true" class="fixed pointer-events-none z-0 hidden md:block" style=${{left:pos.x-220,top:pos.y-220,width:440,height:440,background:'radial-gradient(circle, rgba(0,240,255,0.10) 0%, transparent 60%)',borderRadius:'9999px',transition:'left .14s ease-out,top .14s ease-out',mixBlendMode:'screen'}}/>`
+}
+function AnimNumber({ value, formatter=(v)=>v, duration=700 }) {
+  const [v, setV] = useState(0)
+  useEffect(() => { const t0=performance.now(); const start=Number(v)||0; const target=Number(value)||0; let raf; const step=(t)=>{ const k=Math.min(1,(t-t0)/duration); const e=1-Math.pow(1-k,3); setV(start+(target-start)*e); if (k<1) raf=requestAnimationFrame(step) }; raf=requestAnimationFrame(step); return () => cancelAnimationFrame(raf) }, [value])
+  return html`<span class="num-anim">${formatter(v)}</span>`
+}
+
+// ---- Auth ----
+const AuthCtx = createContext(null)
+function AuthProvider({ children }) {
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  useEffect(() => onAuthStateChanged(auth, u => { setUser(u); setLoading(false) }), [])
+  const loginGoogle = async () => { setError(null); try { await signInWithPopup(auth, googleProvider) } catch (e) { setError(translateAuthError(e)) } }
+  const loginEmail = async (email, password) => { setError(null); try { await signInWithEmailAndPassword(auth, email, password) } catch (e) { setError(translateAuthError(e)); throw e } }
+  const signUpEmail = async (email, password, name) => { setError(null); try { const c = await createUserWithEmailAndPassword(auth, email, password); if (name && c.user) await updateProfile(c.user, { displayName:name }) } catch (e) { setError(translateAuthError(e)); throw e } }
+  const resetPassword = async (email) => { setError(null); try { await sendPasswordResetEmail(auth, email); return true } catch (e) { setError(translateAuthError(e)); return false } }
+  const logout = () => signOut(auth)
+  return html`<${AuthCtx.Provider} value=${{user,loading,error,setError,loginGoogle,loginEmail,signUpEmail,resetPassword,logout}}>${children}<//>`
+}
+const useAuth = () => useContext(AuthCtx)
+function translateAuthError(e) {
+  const code = e?.code || ''
+  const map = { 'auth/email-already-in-use':'Este e-mail já está cadastrado.', 'auth/invalid-email':'E-mail inválido.', 'auth/weak-password':'Senha fraca (mínimo 6 caracteres).', 'auth/wrong-password':'Senha incorreta.', 'auth/user-not-found':'Usuário não encontrado.', 'auth/invalid-credential':'E-mail ou senha incorretos.', 'auth/too-many-requests':'Muitas tentativas. Tente em alguns minutos.', 'auth/popup-closed-by-user':'Login cancelado.', 'auth/network-request-failed':'Erro de conexão.' }
+  return map[code] || (e?.message || 'Erro ao autenticar')
+}
+
+// ---- Firestore ----
+const userCol = (uid, name) => collection(db, 'users', uid, name)
+const listDocs = async (uid, name, ...cs) => { const q = cs.length ? query(userCol(uid,name), ...cs) : userCol(uid,name); const snap = await getDocs(q); return snap.docs.map(d => ({ id:d.id, ...d.data() })) }
+const listBills = (uid, mes, ano) => listDocs(uid, 'bills', where('mes','==',mes), where('ano','==',ano))
+const createDocFn = (uid, name, data) => addDoc(userCol(uid,name), { ...data, createdAt: serverTimestamp() })
+const updateDocFn = (uid, name, id, data) => updateDoc(doc(db,'users',uid,name,id), { ...data, updatedAt: serverTimestamp() })
+const deleteDocFn = (uid, name, id) => deleteDoc(doc(db,'users',uid,name,id))
+
+// ---- UI primitives ----
+function Card({ title, subtitle, action, children, className='' }) {
+  return html`<section class=${`glass rounded-2xl smooth animate-fade-in ${className}`}>
+    ${(title||action) && html`<header class="px-5 py-3 border-b border-white/5 flex items-center justify-between gap-3">
+      <div>${title && html`<h2 class="font-semibold text-slate-800 dark:text-white">${title}</h2>`}${subtitle && html`<p class="text-xs text-slate-500 dark:text-slate-400">${subtitle}</p>`}</div>
+      ${action}
+    </header>`}
+    <div class="p-5">${children}</div>
+  </section>`
+}
+function StatCard({ label, value, hint, accent='cyan', onClick }) {
+  const colors = { cyan:'text-brand-400 text-glow', blue:'text-neon-blue', purple:'text-purple-400', coral:'text-coral-500', green:'text-emerald-400', red:'text-coral-500', slate:'text-slate-100 dark:text-white' }
+  const glowBg = { cyan:'#00F0FF', blue:'#0D6EFD', purple:'#7B5CFF', coral:'#FF4D6D', green:'#34d399', red:'#FF4D6D', slate:'#94a3b8' }
+  const Tag = onClick ? 'button' : 'div'
+  return html`<${Tag} onClick=${onClick} class=${`glass rounded-2xl p-4 smooth hover-lift relative overflow-hidden text-left ${onClick?'cursor-pointer hover:border-brand-400/40':''}`}>
+    <div class="text-[10px] uppercase tracking-premium text-slate-500 dark:text-slate-400 font-medium flex items-center justify-between">${label} ${onClick && html`<span class="text-brand-400 opacity-60">→</span>`}</div>
+    <div class=${`mt-1.5 text-2xl font-bold ${colors[accent]||colors.cyan}`}>${value}</div>
+    ${hint && html`<div class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">${hint}</div>`}
+    <div class="absolute -bottom-6 -right-6 w-24 h-24 rounded-full opacity-20 blur-2xl" style=${{background:glowBg[accent]||'#00F0FF'}}></div>
+  <//>`
+}
+function Modal({ open, onClose, title, subtitle, children }) {
+  useEffect(() => { if(!open) return; const k = (ev)=>ev.key==='Escape'&&onClose?.(); document.addEventListener('keydown',k); document.body.style.overflow='hidden'; return () => { document.removeEventListener('keydown',k); document.body.style.overflow='' } }, [open,onClose])
+  if (!open) return null
+  return html`<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fade-in" onClick=${onClose}>
+    <div class="glass-strong rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto animate-slide-up" onClick=${ev => ev.stopPropagation()}>
+      <div class="px-5 pt-5"><h3 class="text-lg font-bold text-slate-800 dark:text-white">${title}</h3>${subtitle && html`<p class="text-sm text-slate-500 dark:text-slate-400">${subtitle}</p>`}</div>
+      <div class="p-5">${children}</div>
+    </div>
+  </div>`
+}
+function Field({ label, children }) { return html`<label class="block"><span class="block text-xs text-slate-500 dark:text-slate-400 mb-1.5 font-medium">${label}</span>${children}</label>` }
+const inputCls = "w-full border border-white/10 rounded-lg px-3 py-2.5 bg-white/5 text-slate-800 dark:text-white placeholder-slate-500 smooth focus:border-brand-400/60 focus:bg-white/10"
+const selectCls = inputCls
+function StatusPill({ status }) {
+  const m = { 'PAGO':'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30', 'EM ABERTO':'bg-amber-500/15 text-amber-300 ring-amber-500/30', 'ATRASADO':'bg-coral-500/15 text-coral-400 ring-coral-500/30' }
+  const cls = m[status] || 'bg-white/5 text-slate-400 ring-white/10'
+  return html`<span class=${`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ring-1 ${cls}`}>${status||'—'}</span>`
+}
+function PrioridadeBadge({ p }) {
+  const m = { 'ALTA':'bg-coral-500/15 text-coral-400 ring-coral-500/30', 'MÉDIA':'bg-amber-500/15 text-amber-300 ring-amber-500/30', 'BAIXA':'bg-white/5 text-slate-400 ring-white/10' }
+  return html`<span class=${`inline-block text-[10px] font-medium px-2 py-0.5 rounded-full ring-1 ${m[p]||m['BAIXA']}`}>${p}</span>`
+}
+
+// ---- Charts ----
+function ChartBars({ porMes, maxMes, mesAtual, ano }) {
+  return html`<div class="space-y-2.5">
+    ${porMes.map((m,i) => html`<div key=${m.mes} class=${`grid grid-cols-12 gap-2 items-center text-xs ${ano===new Date().getFullYear()&&i===mesAtual?'font-semibold':''}`}>
+      <div class="col-span-2 text-slate-500 dark:text-slate-400">${m.short}</div>
+      <div class="col-span-8 space-y-1">
+        <div class="flex items-center gap-2"><div class="w-14 text-emerald-400 text-right text-[10px] num-anim">+${fmtBRL(m.receita).replace('R$','').trim()}</div><div class="flex-1 h-2.5 bg-white/5 rounded overflow-hidden"><div class="bg-emerald-400 h-full smooth" style=${{width:`${(m.receita/maxMes)*100}%`,boxShadow:'0 0 12px #34d399'}} /></div></div>
+        <div class="flex items-center gap-2"><div class="w-14 text-coral-500 text-right text-[10px] num-anim">−${fmtBRL(m.total).replace('R$','').trim()}</div><div class="flex-1 h-2.5 bg-white/5 rounded overflow-hidden flex"><div class="bg-emerald-400 h-full smooth" style=${{width:`${(m.pago/maxMes)*100}%`}}/><div class="h-full smooth" style=${{width:`${(m.aberto/maxMes)*100}%`,background:'#FF4D6D',boxShadow:'0 0 12px #FF4D6D'}}/></div></div>
+      </div>
+      <div class=${`col-span-2 text-right text-sm font-bold num-anim ${m.receita-m.total>=0?'text-emerald-400':'text-coral-500'}`}>${fmtBRL(m.receita-m.total)}</div>
+    </div>`)}
+  </div>`
+}
+function ChartTowers({ porMes, maxMes, mesAtual, ano }) {
+  const h = 200
+  return html`<div class="flex items-end gap-1.5 sm:gap-3 h-[260px] overflow-x-auto scrollbar-thin pb-6 px-2">
+    ${porMes.map((m,i) => {
+      const rH = Math.max(2,(m.receita/maxMes)*h), gH = Math.max(2,(m.total/maxMes)*h)
+      const isCur = ano===new Date().getFullYear()&&i===mesAtual
+      return html`<div key=${m.mes} class="flex-1 min-w-[44px] flex flex-col items-center gap-1.5">
+        <div class="flex items-end gap-1 h-[${h}px]">
+          <div class=${`w-3.5 sm:w-5 bg-gradient-to-t from-emerald-600 to-emerald-400 rounded-t smooth ${isCur?'ring-2 ring-emerald-300':''}`} style=${{height:`${rH}px`,boxShadow:'0 0 12px rgba(52,211,153,0.55)'}} title=${`Receita: ${fmtBRL(m.receita)}`}></div>
+          <div class=${`w-3.5 sm:w-5 bg-gradient-to-t from-coral-600 to-coral-400 rounded-t smooth ${isCur?'ring-2 ring-coral-400':''}`} style=${{height:`${gH}px`,boxShadow:'0 0 12px rgba(255,77,109,0.55)'}} title=${`Gasto: ${fmtBRL(m.total)}`}></div>
+        </div>
+        <div class=${`text-[10px] ${isCur?'text-brand-400 font-bold':'text-slate-500 dark:text-slate-400'}`}>${m.short}</div>
+      </div>`
+    })}
+  </div>`
+}
+// ---- Gastos por categoria (donut) ----
+const CATEG_COLORS = { ESSENCIAL:'#00F0FF', MORADIA:'#0D6EFD', ALIMENTACAO:'#FF9E3D', TRANSPORTE:'#7B5CFF', SAUDE:'#34d399', EDUCACAO:'#00d4e0', LAZER:'#FF4D6D', INVESTIMENTO:'#34d399', FUTIL:'#ff7090', OUTRO:'#94a3b8' }
+function ChartCategoria({ bills }) {
+  const data = useMemo(() => {
+    const map = {}
+    for (const b of bills) { const k = b.tipoGasto || 'OUTRO'; map[k] = (map[k]||0) + (Number(b.valor)||0) }
+    return Object.entries(map).filter(([_,v]) => v>0).map(([k,v]) => ({label:k, v, color:CATEG_COLORS[k]||'#94a3b8'})).sort((a,b)=>b.v-a.v)
+  }, [bills])
+  const total = data.reduce((s,d)=>s+d.v,0)
+  return html`<${Card} title="Gastos por categoria" subtitle="Distribuição">
+    ${data.length===0 ? html`<div class="text-slate-400 text-sm py-10 text-center">Sem dados.<br/><span class="text-xs opacity-70">Cadastre contas para ver.</span></div>` :
+      html`<div class="flex flex-col items-center">
+        <svg viewBox="0 0 200 200" class="w-44 h-44 chart-glow">
+          ${(() => {
+            const R=80, cx=100, cy=100
+            if (data.length === 1) return html`<circle cx=${cx} cy=${cy} r=${R} fill=${data[0].color} opacity="0.92"/>`
+            let acc = 0
+            return data.map((s,i) => {
+              const pct = s.v/total
+              const start = acc, end = acc + pct
+              acc = end
+              const a0 = start*2*Math.PI - Math.PI/2
+              const a1 = end*2*Math.PI - Math.PI/2
+              const x0 = cx + R*Math.cos(a0), y0 = cy + R*Math.sin(a0)
+              const x1 = cx + R*Math.cos(a1), y1 = cy + R*Math.sin(a1)
+              const large = pct > 0.5 ? 1 : 0
+              return html`<path key=${i} d=${`M ${cx} ${cy} L ${x0} ${y0} A ${R} ${R} 0 ${large} 1 ${x1} ${y1} Z`} fill=${s.color} opacity="0.92" stroke="#0b0f1a" stroke-width="1.5"/>`
+            })
+          })()}
+          <circle cx="100" cy="100" r="50" fill="#1E2333"/>
+          <text x="100" y="93" text-anchor="middle" class="fill-slate-400 text-[8px]" style=${{letterSpacing:'0.18em'}}>TOTAL</text>
+          <text x="100" y="108" text-anchor="middle" class="text-[12px] font-bold fill-white">${fmtBRL(total).replace('R$','').trim()}</text>
+        </svg>
+        <ul class="w-full mt-4 space-y-1.5">
+          ${data.slice(0,6).map(d => html`<li key=${d.label} class="flex items-center gap-2 text-xs">
+            <span class="w-2.5 h-2.5 rounded-sm" style=${{background:d.color, boxShadow:`0 0 6px ${d.color}`}}/>
+            <span class="text-slate-300 flex-1 truncate">${d.label}</span>
+            <span class="text-slate-500 num-anim">${fmtBRL(d.v)}</span>
+            <span class="text-slate-500 w-10 text-right">${((d.v/total)*100).toFixed(0)}%</span>
+          </li>`)}
+        </ul>
+      </div>`}
+  <//>`
+}
+
+// ---- Últimas transações ----
+function TransacoesRecentes({ bills, receitas }) {
+  const items = useMemo(() => {
+    const all = [
+      ...receitas.map(r => ({ id:'r-'+r.id, tipo:'in', label:r.descricao, sub:r.origem, mes:r.mes, ano:r.ano, valor:Number(r.valor)||0, data:r.data })),
+      ...bills.map(b => ({ id:'b-'+b.id, tipo:'out', label:b.conta, sub:b.tipoGasto, mes:b.mes, ano:b.ano, valor:Number(b.valor)||0, data:b.vencimento }))
+    ]
+    return all.sort((a,b) => { const da=a.data?new Date(a.data):new Date(0), dbb=b.data?new Date(b.data):new Date(0); return dbb-da }).slice(0,8)
+  }, [bills, receitas])
+  const initial = (s) => (s||'?')[0].toUpperCase()
+  const colorFor = (s) => { const h = (s||'').split('').reduce((a,c)=>a+c.charCodeAt(0),0); const colors=['#00F0FF','#7B5CFF','#FF4D6D','#FF9E3D','#0D6EFD','#34d399']; return colors[h%colors.length] }
+  return html`<${Card} title="Últimas transações" subtitle="Movimentação recente">
+    ${items.length===0 ? html`<div class="text-slate-400 text-sm py-10 text-center">Sem movimentações.</div>` :
+      html`<ul class="space-y-2">
+        ${items.map(it => html`<li key=${it.id} class="flex items-center gap-3 py-1.5">
+          <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-white text-sm flex-shrink-0" style=${{background:`linear-gradient(135deg, ${colorFor(it.label)}99, ${colorFor(it.label)}55)`,boxShadow:`0 0 12px ${colorFor(it.label)}44`}}>${initial(it.label)}</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-medium text-white truncate">${it.label||'—'}</div>
+            <div class="text-[10px] text-slate-400">${it.sub||''} · ${it.mes} ${it.ano}</div>
+          </div>
+          <div class=${`text-sm font-bold num-anim ${it.tipo==='in'?'text-emerald-400':'text-coral-500'}`}>${it.tipo==='in'?'+':'−'}${fmtBRL(it.valor).replace('R$','').trim()}</div>
+        </li>`)}
+      </ul>`}
+  <//>`
+}
+
+// ---- Lucide-style SVG icons ----
+const Icon = {
+  home: (s=20) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 2l9 7.5V21a2 2 0 0 1-2 2h-4a1 1 0 0 1-1-1v-7h-4v7a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V9.5z"/></svg>`,
+  wallet: (s=20) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>`,
+  receipt: (s=20) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l4-2 4 2 4-2 4 2V2l-4 2-4-2-4 2-4-2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg>`,
+  target: (s=20) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
+  trending: (s=20) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>`,
+  layers: (s=20) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+  bell: (s=20) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+  sun: (s=18) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`,
+  moon: (s=18) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+  menu: (s=22) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`,
+  calendar: (s=20) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+  calculator: (s=20) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="13" y1="10" x2="13" y2="10"/><line x1="16" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="13" y1="14" x2="13" y2="14"/><line x1="16" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="10" y2="18"/><line x1="13" y1="18" x2="13" y2="18"/><line x1="16" y1="18" x2="16" y2="18"/></svg>`
+}
+
+function _RemovedPizza({ porMes }) {
+  const tot = { rec:porMes.reduce((s,m)=>s+m.receita,0), pago:porMes.reduce((s,m)=>s+m.pago,0), aberto:porMes.reduce((s,m)=>s+m.aberto,0) }
+  const total = tot.rec + tot.pago + tot.aberto
+  if (total === 0) return html`<div class="text-slate-400 text-sm py-10 text-center">Sem dados para exibir.<br/><span class="text-xs opacity-70">Adicione contas e receitas para ver o gráfico.</span></div>`
+  const slices = [{v:tot.rec,color:'#34d399',label:'Receitas',val:fmtBRL(tot.rec)},{v:tot.pago,color:'#00F0FF',label:'Pago',val:fmtBRL(tot.pago)},{v:tot.aberto,color:'#FF4D6D',label:'Em aberto',val:fmtBRL(tot.aberto)}].filter(s => s.v > 0)
+  const R=80, cx=100, cy=100
+  // Se for só 1 categoria com valor > 0, desenha círculo completo
+  let svgContent
+  if (slices.length === 1) {
+    const s = slices[0]
+    svgContent = html`<circle cx=${cx} cy=${cy} r=${R} fill=${s.color} opacity="0.92"/>`
+  } else {
+    let acc = 0
+    const paths = slices.map(s => {
+      const pct = s.v/total
+      const start = acc, end = acc + pct
+      acc = end
+      const a0 = start*2*Math.PI - Math.PI/2
+      const a1 = end*2*Math.PI - Math.PI/2
+      const x0 = cx + R*Math.cos(a0), y0 = cy + R*Math.sin(a0)
+      const x1 = cx + R*Math.cos(a1), y1 = cy + R*Math.sin(a1)
+      const large = pct > 0.5 ? 1 : 0
+      return { d:`M ${cx} ${cy} L ${x0} ${y0} A ${R} ${R} 0 ${large} 1 ${x1} ${y1} Z`, color:s.color, pct, ...s }
+    })
+    svgContent = paths.map((p,i) => html`<path key=${i} d=${p.d} fill=${p.color} opacity="0.92" stroke="#0b0f1a" stroke-width="1.5"/>`)
+  }
+  // Para legenda, sempre usar todas as slices originais (incluindo as 0 não precisam)
+  let acc2 = 0
+  const legenda = slices.map(s => { const pct=s.v/total; const item={...s, pct}; acc2+=pct; return item })
+  return html`<div class="flex flex-col md:flex-row items-center gap-6 py-4">
+    <svg viewBox="0 0 200 200" class="w-48 h-48 flex-shrink-0 chart-glow">
+      <circle cx=${cx} cy=${cy} r=${R+1} fill="rgba(255,255,255,0.04)"/>
+      ${svgContent}
+      <circle cx="100" cy="100" r="44" fill="#1E2333"/>
+      <text x="100" y="94" text-anchor="middle" class="fill-slate-400 text-[9px]" style=${{letterSpacing:'0.18em'}}>SALDO</text>
+      <text x="100" y="112" text-anchor="middle" class=${`text-[12px] font-bold ${tot.rec-(tot.pago+tot.aberto)>=0?'fill-emerald-400':'fill-coral-500'}`}>${fmtBRL(tot.rec-(tot.pago+tot.aberto)).replace('R$','').trim()}</text>
+    </svg>
+    <div class="flex-1 space-y-2 w-full">
+      ${legenda.map((p,i) => html`<div key=${i} class="flex items-center gap-2 text-sm">
+        <span class="w-3 h-3 rounded-sm" style=${{background:p.color,boxShadow:`0 0 8px ${p.color}`}}></span>
+        <span class="text-slate-300 flex-1">${p.label}</span>
+        <span class="num-anim font-medium text-white">${p.val}</span>
+        <span class="text-xs text-slate-500 w-12 text-right">${(p.pct*100).toFixed(1)}%</span>
+      </div>`)}
+    </div>
+  </div>`
+}
+
+// ---- Chart de Linhas animado (igual landing) ----
+function ChartLine({ porMes, mesAtual, ano }) {
+  const [tick, setTick] = useState(0)
+  useEffect(() => { const i = setInterval(() => setTick(t => t+1), 2500); return () => clearInterval(i) }, [])
+  const W = 600, H = 220, P = 30
+  const maxV = Math.max(1, ...porMes.flatMap(m => [m.receita, m.total]))
+  const xFor = (i) => P + (i * (W - 2*P) / Math.max(1, porMes.length - 1))
+  const yFor = (v) => H - P - (v / maxV) * (H - 2*P)
+  const recPts = porMes.map((m,i) => `${xFor(i)},${yFor(m.receita)}`)
+  const gastoPts = porMes.map((m,i) => `${xFor(i)},${yFor(m.total)}`)
+  const recPath = 'M ' + recPts.join(' L ')
+  const gastoPath = 'M ' + gastoPts.join(' L ')
+  const recArea = recPath + ` L ${xFor(porMes.length-1)},${H-P} L ${xFor(0)},${H-P} Z`
+  const gastoArea = gastoPath + ` L ${xFor(porMes.length-1)},${H-P} L ${xFor(0)},${H-P} Z`
+  const totRec = porMes.reduce((s,m)=>s+m.receita,0)
+  const totGasto = porMes.reduce((s,m)=>s+m.total,0)
+  return html`<div class="w-full">
+    <div class="flex items-center gap-4 text-xs text-slate-400 mb-3">
+      <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-emerald-400 rounded" style=${{boxShadow:'0 0 8px #34d399'}}/>Receitas <span class="text-emerald-400 font-bold">${fmtBRL(totRec)}</span></span>
+      <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 rounded" style=${{background:'#FF4D6D',boxShadow:'0 0 8px #FF4D6D'}}/>Despesas <span class="text-coral-500 font-bold">${fmtBRL(totGasto)}</span></span>
+    </div>
+    <svg viewBox=${`0 0 ${W} ${H}`} class="w-full chart-glow" preserveAspectRatio="none" style=${{height:'260px'}}>
+      <defs>
+        <linearGradient id="rec-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34d399" stop-opacity="0.45"/><stop offset="100%" stop-color="#34d399" stop-opacity="0"/></linearGradient>
+        <linearGradient id="gasto-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF4D6D" stop-opacity="0.35"/><stop offset="100%" stop-color="#FF4D6D" stop-opacity="0"/></linearGradient>
+        <linearGradient id="rec-stroke" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#00F0FF"/></linearGradient>
+        <linearGradient id="gasto-stroke" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#FF4D6D"/><stop offset="100%" stop-color="#7B5CFF"/></linearGradient>
+      </defs>
+      <!-- Grid -->
+      ${[0.25, 0.5, 0.75].map(p => html`<line key=${p} x1=${P} y1=${P + (H-2*P)*p} x2=${W-P} y2=${P + (H-2*P)*p} stroke="rgba(255,255,255,0.05)" stroke-dasharray="3 3"/>`)}
+      <!-- Áreas -->
+      <path d=${recArea} fill="url(#rec-grad)"/>
+      <path d=${gastoArea} fill="url(#gasto-grad)"/>
+      <!-- Linhas -->
+      <path d=${gastoPath} fill="none" stroke="url(#gasto-stroke)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style=${{strokeDasharray:'1500',strokeDashoffset:0,animation:'shimmer 4s ease-in-out infinite'}}/>
+      <path d=${recPath} fill="none" stroke="url(#rec-stroke)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Pontos -->
+      ${porMes.map((m,i) => { const isCur = ano===new Date().getFullYear()&&i===mesAtual; return html`<${React.Fragment} key=${i}>
+        <circle cx=${xFor(i)} cy=${yFor(m.receita)} r=${isCur?5:3} fill="#34d399" stroke="#0b0f1a" stroke-width="2"/>
+        <circle cx=${xFor(i)} cy=${yFor(m.total)} r=${isCur?5:3} fill="#FF4D6D" stroke="#0b0f1a" stroke-width="2"/>
+        ${isCur && html`<${React.Fragment}><circle cx=${xFor(i)} cy=${yFor(m.receita)} r="9" fill="none" stroke="#34d399" stroke-width="1.5" opacity="0.6"><animate attributeName="r" from="5" to="14" dur="1.5s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.7" to="0" dur="1.5s" repeatCount="indefinite"/></circle><//>`}
+      <//>` })}
+      <!-- Labels mês -->
+      ${porMes.map((m,i) => html`<text key=${i} x=${xFor(i)} y=${H-8} text-anchor="middle" class=${`text-[10px] ${ano===new Date().getFullYear()&&i===mesAtual?'fill-brand-400 font-bold':'fill-slate-500'}`}>${m.short}</text>`)}
+    </svg>
+  </div>`
+}
+
+// ---- Features list ----
+const FEATURES = [
+  { icon:'📊', title:'Painel Financeiro', desc:'Receitas, gastos, saldo do ano e patrimônio total numa única tela.' },
+  { icon:'💸', title:'Contas Mensais', desc:'CRUD com filtros, recorrência, parcelas e tipo de gasto.' },
+  { icon:'💼', title:'Ativos & Patrimônio', desc:'Receitas, saldos bancários, investimentos e bens.' },
+  { icon:'🎯', title:'Metas Financeiras', desc:'Defina objetivos com prioridade, data alvo e progresso.' },
+  { icon:'🚀', title:'Renda Extra', desc:'Acompanhe ganhos extras com métricas detalhadas.' },
+  { icon:'🤖', title:'Assistente IA', desc:'Cadastre por chat: "criar conta luz 150 em janeiro".' }
+]
+
+// ---- Landing ----
+function Landing() {
+  const { loginGoogle, loginEmail, signUpEmail, resetPassword, error, setError } = useAuth()
+  const [view, setView] = useState('home')
+  const goTo = (s) => { setView('home'); setTimeout(()=>{ document.getElementById('sec-'+s)?.scrollIntoView({behavior:'smooth'}) }, 50) }
+  const openAuth = (v) => { setError(null); setView(v) }
+  const [tick, setTick] = useState(0)
+  useEffect(() => { const i = setInterval(()=>setTick(t=>t+1), 1500); return () => clearInterval(i) }, [])
+  return html`<div class="min-h-screen relative overflow-hidden text-white" style=${{background:'linear-gradient(180deg,#0B0F1A 0%,#131826 50%,#0B0F1A 100%)'}}>
+    <${MouseGlow}/>
+    <${Particles} count=${26}/>
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+      <div class="absolute -top-32 -left-32 w-[500px] h-[500px] rounded-full blur-3xl opacity-25" style=${{background:'#00F0FF'}}></div>
+      <div class="absolute top-1/3 -right-40 w-[600px] h-[600px] rounded-full blur-3xl opacity-25" style=${{background:'#7B5CFF'}}></div>
+      <div class="absolute bottom-0 left-1/3 w-[400px] h-[400px] rounded-full blur-3xl opacity-15" style=${{background:'#FF4D6D'}}></div>
+    </div>
+    <header class="sticky top-0 z-30 backdrop-blur-xl bg-bg-deep/70 border-b border-white/5">
+      <div class="max-w-6xl mx-auto px-5 py-3 flex items-center justify-between">
+        <button onClick=${()=>goTo('home')} class="flex items-center gap-3 smooth">
+          <${Logo} size=${38}/>
+          <div class="text-left leading-tight">
+            <div class="font-display font-extrabold tracking-hero text-base gradient-text">LUNARIS</div>
+            <div class="text-[9px] text-brand-400 tracking-premium -mt-0.5">FINANCE CONTROL</div>
+          </div>
+        </button>
+        <nav class="hidden md:flex items-center gap-1 text-sm">
+          ${[['home','Início'],['features','Recursos'],['sobre','Sobre'],['pricing','Preços'],['contato','Contato']].map(([k,l]) => html`<button key=${k} onClick=${()=>goTo(k)} class="px-3 py-1.5 rounded-md text-slate-300 hover:text-white smooth relative group">${l}<span class="absolute left-3 right-3 -bottom-0.5 h-0.5 rounded bg-gradient-to-r from-brand-400 to-purple-500 scale-x-0 group-hover:scale-x-100 origin-left smooth"></span></button>`)}
+        </nav>
+        <div class="flex items-center gap-2">
+          <button onClick=${()=>openAuth('login')} class="hidden sm:inline-block px-4 py-2 rounded-lg text-slate-200 hover:text-white smooth text-sm font-medium">Entrar</button>
+          <button onClick=${()=>openAuth('signup')} class="btn-neon px-5 py-2 rounded-lg gradient-cb text-white font-semibold text-sm">Acessar conta</button>
+        </div>
+      </div>
+    </header>
+    ${view === 'login' || view === 'signup' ? html`<${AuthBox} initial=${view} loginGoogle=${loginGoogle} loginEmail=${loginEmail} signUpEmail=${signUpEmail} resetPassword=${resetPassword} error=${error} setError=${setError} onClose=${()=>setView('home')}/>` :
+      html`<${React.Fragment}>
+        <section id="sec-home" class="relative z-10 max-w-6xl mx-auto px-5 pt-10 md:pt-14 pb-20 grid md:grid-cols-2 gap-10 items-center">
+          <div class="animate-slide-up">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass text-brand-300 text-[11px] tracking-premium mb-6"><span class="w-1.5 h-1.5 rounded-full bg-brand-400 animate-pulse"/> CONTROLE FINANCEIRO INTELIGENTE</div>
+            <h1 class="font-display text-4xl md:text-6xl font-extrabold leading-[1.05]">O controle que <span class="gradient-text">transforma</span><br/>sua vida <span class="gradient-text">financeira</span></h1>
+            <p class="mt-6 text-slate-300 text-lg max-w-xl leading-relaxed">Organize seus gastos, acompanhe seus objetivos e tome decisões melhores com dados reais.</p>
+            <div class="mt-8 flex flex-wrap gap-3">
+              <button onClick=${()=>openAuth('signup')} class="btn-neon px-7 py-3.5 rounded-xl gradient-bg text-white font-bold tracking-wide animate-pulse-soft">Começar agora</button>
+              <button onClick=${()=>goTo('features')} class="px-7 py-3.5 rounded-xl glass text-white font-medium hover:bg-white/10 smooth">Ver recursos →</button>
+            </div>
+            <div class="mt-10 flex items-center gap-6 text-xs text-slate-400 flex-wrap">
+              <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-brand-400/20 text-brand-400 flex items-center justify-center text-[9px]">✓</span> 100% Seguro</div>
+              <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-purple-400/20 text-purple-400 flex items-center justify-center text-[9px]">✓</span> Sincronização automática</div>
+              <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-coral-500/20 text-coral-500 flex items-center justify-center text-[9px]">✓</span> Suporte 24/7</div>
+            </div>
+          </div>
+          <div class="relative animate-float">
+            <div class="absolute -inset-6 bg-gradient-to-br from-brand-500/30 to-purple-500/30 rounded-3xl blur-3xl"></div>
+            <div class="relative glass-strong rounded-3xl p-6 glow">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <div class="text-[10px] tracking-premium text-slate-400">SALDO TOTAL</div>
+                  <div class="font-display text-3xl font-bold text-white">R$ <${AnimNumber} value=${24580.75} formatter=${v => v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}/></div>
+                  <div class="text-xs text-emerald-400 mt-1">+12,5% vs mês anterior</div>
+                </div>
+                <div class="text-right text-[10px] text-slate-400 tracking-premium">VISÃO GERAL</div>
+              </div>
+              <svg viewBox="0 0 300 100" class="w-full h-28 chart-glow">
+                <defs>
+                  <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00F0FF" stop-opacity="0.4"/><stop offset="100%" stop-color="#00F0FF" stop-opacity="0"/></linearGradient>
+                  <linearGradient id="hg2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#00F0FF"/><stop offset="100%" stop-color="#7B5CFF"/></linearGradient>
+                </defs>
+                ${(() => {
+                  const seed = (i) => 50 + 30 * Math.sin((i+tick)*0.6) + (i*1.5)
+                  const pts = Array.from({length:12}, (_,i) => `${i*27},${100 - Math.min(95, Math.max(8, seed(i)))}`)
+                  const lp = 'M ' + pts.join(' L '); const ap = lp + ` L 297,100 L 0,100 Z`
+                  return html`<${React.Fragment}><path d=${ap} fill="url(#hg)"/><path d=${lp} fill="none" stroke="url(#hg2)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${pts.map((p,i) => { const [x,y] = p.split(','); return html`<circle key=${i} cx=${x} cy=${y} r="2" fill="#00F0FF"/>` })}<//>`
+                })()}
+              </svg>
+              <div class="grid grid-cols-2 gap-3 mt-4">
+                <div class="glass rounded-xl p-3"><div class="text-[9px] tracking-premium text-emerald-400">RECEITAS</div><div class="font-display font-bold text-lg text-white">R$ 8.650,00</div></div>
+                <div class="glass rounded-xl p-3"><div class="text-[9px] tracking-premium text-coral-500">DESPESAS</div><div class="font-display font-bold text-lg text-white">R$ 5.230,00</div></div>
+              </div>
+            </div>
+            <div class="absolute -top-6 right-10 w-6 h-6 border-2 border-brand-400 rotate-12"></div>
+            <div class="absolute -bottom-6 left-8 w-4 h-4 bg-purple-500 rotate-45"></div>
+          </div>
+        </section>
+        <section class="relative z-10 max-w-6xl mx-auto px-5 py-8 border-t border-white/5">
+          <div class="text-center text-[10px] tracking-premium text-slate-500 mb-4">APROVADO POR QUEM ENTENDE DE FINANÇAS</div>
+          <div class="flex items-center justify-center gap-x-10 gap-y-3 flex-wrap text-slate-400 font-display font-bold text-lg opacity-60">
+            <span>Forbes</span><span>Valor Econômico</span><span>Exame</span><span>InfoMoney</span><span>StartSe</span>
+          </div>
+        </section>
+        <section id="sec-features" class="relative z-10 max-w-6xl mx-auto px-5 py-20">
+          <div class="text-center mb-14 animate-slide-up">
+            <div class="text-[10px] tracking-premium text-brand-400 mb-3">RECURSOS</div>
+            <h2 class="font-display text-3xl md:text-4xl font-extrabold">Tudo que você precisa, <span class="gradient-text">em um lugar</span></h2>
+            <p class="text-slate-400 mt-3 max-w-xl mx-auto">Desenhado para te dar clareza total sobre suas finanças, do dia a dia ao patrimônio.</p>
+          </div>
+          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${FEATURES.map((f,i) => html`<div key=${f.title} class="glass rounded-2xl p-6 smooth hover-lift relative overflow-hidden group">
+              <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-2xl smooth group-hover:scale-110" style=${{background:`linear-gradient(135deg, ${['#00F0FF','#7B5CFF','#FF4D6D','#FF9E3D','#0D6EFD','#00F0FF'][i%6]}33 0%, ${['#7B5CFF','#FF4D6D','#00F0FF','#0D6EFD','#FF9E3D','#7B5CFF'][i%6]}1a 100%)`,color:['#00F0FF','#7B5CFF','#FF4D6D','#FF9E3D','#0D6EFD','#00F0FF'][i%6]}}>${f.icon}</div>
+              <h3 class="text-lg font-bold mb-1.5 text-white">${f.title}</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">${f.desc}</p>
+              <div class="absolute -bottom-10 -right-10 w-32 h-32 rounded-full blur-3xl opacity-10 smooth group-hover:opacity-30" style=${{background:['#00F0FF','#7B5CFF','#FF4D6D','#FF9E3D','#0D6EFD','#00F0FF'][i%6]}}></div>
+            </div>`)}
+          </div>
+        </section>
+        <section id="sec-sobre" class="relative z-10 max-w-6xl mx-auto px-5 py-20 border-t border-white/5">
+          <div class="grid md:grid-cols-3 gap-10 items-start">
+            <div><div class="text-[10px] tracking-premium text-coral-500 mb-2">SOBRE NÓS</div><h2 class="font-display text-3xl md:text-4xl font-extrabold">O que é o <span class="gradient-text">Lunaris</span>?</h2></div>
+            <div class="md:col-span-2 space-y-4 text-slate-300 text-base leading-relaxed">
+              <p>O <strong class="text-white">Lunaris</strong> nasceu para transformar planilhas de controle financeiro em um painel moderno, privado e visualmente agradável — sem perder a flexibilidade.</p>
+              <p>App web leve, sem instalação, em qualquer navegador. Cada pessoa entra com sua conta e tem seu próprio espaço seguro: ninguém vê os dados de ninguém.</p>
+              <p>Inspirado na lua — sempre presente, orientando ciclos — o Lunaris guia você mês a mês para tomar decisões melhores.</p>
+            </div>
+          </div>
+        </section>
+        <section id="sec-pricing" class="relative z-10 max-w-4xl mx-auto px-5 py-20 text-center">
+          <div class="text-[10px] tracking-premium text-purple-400 mb-3">PREÇOS</div>
+          <h2 class="font-display text-3xl md:text-5xl font-extrabold mb-4">Grátis. Para <span class="gradient-text">sempre</span>.</h2>
+          <p class="text-slate-400 mb-8">Sem cartão de crédito. Sem trial. Sem pegadinha.</p>
+          <button onClick=${()=>openAuth('signup')} class="btn-neon px-10 py-4 rounded-xl gradient-full text-white font-bold tracking-wide text-lg animate-pulse-soft">Criar minha conta</button>
+        </section>
+        <footer id="sec-contato" class="relative z-10 max-w-6xl mx-auto px-5 py-10 border-t border-white/5 text-center text-xs text-slate-500">
+          <div class="flex items-center justify-center gap-2 mb-3"><${Logo} size=${24} animated=${false}/><span class="font-display tracking-premium text-slate-400">LUNARIS</span></div>
+          <div>Controle Financeiro Inteligente · feito com 💜</div>
+          <div class="mt-1 opacity-60">© ${new Date().getFullYear()} Lunaris · Todos os direitos reservados</div>
+        </footer>
+      </${React.Fragment}>`}
+  </div>`
+}
+
+function AuthBox({ initial, loginGoogle, loginEmail, signUpEmail, resetPassword, error, setError, onClose }) {
+  const [mode, setMode] = useState(initial || 'login')
+  const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [name, setName] = useState('')
+  const [busy, setBusy] = useState(false); const [resetSent, setResetSent] = useState(false); const [accept, setAccept] = useState(false)
+  const submit = async (ev) => { ev.preventDefault(); if (mode==='signup' && !accept) { setError('Você precisa aceitar os Termos.'); return } setBusy(true); try { if (mode==='login') await loginEmail(email,password); else if (mode==='signup') await signUpEmail(email,password,name); else if (mode==='reset') { const ok = await resetPassword(email); if (ok) setResetSent(true) } } catch {} finally { setBusy(false) } }
+  return html`<section class="relative z-10 max-w-md mx-auto px-4 py-12">
+    <div class="relative glass-strong rounded-2xl p-8 glow animate-slide-up">
+      <button onClick=${onClose} class="absolute top-3 right-3 text-slate-400 hover:text-white p-1 smooth" aria-label="Fechar">✕</button>
+      <div class="flex flex-col items-center mb-6">
+        <${Logo} size=${64}/>
+        <h1 class="font-display text-2xl font-bold mt-3 text-white">${mode==='signup'?'Criar sua conta':mode==='reset'?'Recuperar senha':'Bem-vindo de volta'}</h1>
+        <p class="text-xs text-slate-400 mt-1">${mode==='signup'?'É rápido e seguro':mode==='reset'?'Te mandamos um link por e-mail':'Faça login para continuar'}</p>
+      </div>
+      ${mode !== 'reset' && html`<${React.Fragment}>
+        <button onClick=${loginGoogle} class="w-full inline-flex items-center justify-center gap-2 glass smooth hover:bg-white/10 text-white font-medium py-3 rounded-xl">
+          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16 19 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.4 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5c-2 1.4-4.5 2.2-7.2 2.2-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.4 39.5 16.1 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.8h.1l6.2 5C36.8 41 44 36 44 24c0-1.3-.1-2.3-.4-3.5z"/></svg>
+          ${mode==='signup'?'Cadastrar com Google':'Continuar com Google'}
+        </button>
+        <div class="flex items-center gap-3 my-5 text-xs text-slate-500"><div class="flex-1 h-px bg-white/10"></div>ou<div class="flex-1 h-px bg-white/10"></div></div>
+      <//>`}
+      ${error && html`<div class="mb-4 text-sm bg-coral-500/10 border border-coral-500/30 text-coral-400 rounded-lg p-3">${error}</div>`}
+      ${resetSent && html`<div class="mb-4 text-sm bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 rounded-lg p-3">✓ Link enviado para ${email}. Cheque seu e-mail.</div>`}
+      <form onSubmit=${submit} class="space-y-3">
+        ${mode === 'signup' && html`<${Field} label="Nome completo"><input value=${name} onChange=${ev=>setName(ev.target.value)} required class=${inputCls} placeholder="Como devemos te chamar?"/><//>`}
+        <${Field} label="E-mail"><input type="email" value=${email} onChange=${ev=>setEmail(ev.target.value)} required class=${inputCls} placeholder="seu@email.com" autoComplete=${mode==='signup'?'email':'username'}/><//>
+        ${mode !== 'reset' && html`<${Field} label="Senha"><input type="password" value=${password} onChange=${ev=>setPassword(ev.target.value)} required minLength=${6} class=${inputCls} placeholder=${mode==='signup'?'Mínimo 6 caracteres':'••••••••'} autoComplete=${mode==='signup'?'new-password':'current-password'}/><//>`}
+        ${mode === 'signup' && html`<${Field} label="Confirmar senha"><input type="password" required minLength=${6} class=${inputCls} placeholder="••••••••" onChange=${ev=>{ if(ev.target.value!==password) ev.target.setCustomValidity('Senhas não conferem'); else ev.target.setCustomValidity('') }}/><//>`}
+        ${mode === 'signup' && html`<label class="flex items-start gap-2 text-xs text-slate-400">
+          <input type="checkbox" checked=${accept} onChange=${ev=>setAccept(ev.target.checked)} class="mt-0.5 w-4 h-4 rounded text-brand-500"/>
+          <span>Eu aceito os <a class="text-brand-400 hover:underline" href="#">Termos de Uso</a> e a <a class="text-brand-400 hover:underline" href="#">Política de Privacidade</a></span>
+        </label>`}
+        <button type="submit" disabled=${busy} class="btn-neon w-full gradient-bg disabled:opacity-50 text-white font-bold py-3 rounded-xl">${busy?'Aguarde…':(mode==='signup'?'Criar conta':mode==='reset'?'Enviar link':'Entrar')}</button>
+      </form>
+      <div class="mt-5 text-xs text-center text-slate-400 space-y-2">
+        ${mode === 'login' && html`<${React.Fragment}><div>Não tem conta? <button onClick=${()=>{setMode('signup');setError(null)}} class="text-brand-400 hover:text-brand-300 font-medium">Criar agora</button></div><div><button onClick=${()=>{setMode('reset');setError(null);setResetSent(false)}} class="text-slate-400 hover:text-brand-400">Esqueci minha senha</button></div><//>`}
+        ${mode === 'signup' && html`<div>Já tem conta? <button onClick=${()=>{setMode('login');setError(null)}} class="text-brand-400 hover:text-brand-300 font-medium">Entrar</button></div>`}
+        ${mode === 'reset' && html`<div><button onClick=${()=>{setMode('login');setError(null);setResetSent(false)}} class="text-brand-400 hover:text-brand-300 font-medium">Voltar ao login</button></div>`}
+      </div>
+    </div>
+  </section>`
+}
+
+// ---- StatPopup: detalhe ao clicar em cada card ----
+function StatPopup({ popup, setPopup, ano, mesAtualNome, bills, receitas, contas, investimentos, bens, goals, stats, mesStats, mesFiltro, togglePagoLocal }) {
+  if (!popup) return null
+  const close = () => setPopup(null)
+  // Pré-cálculos
+  const byMonth = (arr) => { const m = Object.fromEntries(MONTHS.map(x=>[x,0])); for (const it of arr) { m[it.mes] = (m[it.mes]||0) + (Number(it.valor)||0) } return m }
+  const recPorMes = byMonth(receitas)
+  const gastoPorMes = byMonth(bills)
+  const billsMesAtual = bills.filter(b=>b.mes===mesAtualNome)
+  const recMesAtual = receitas.filter(r=>r.mes===mesAtualNome)
+  const billsAbertas = bills.filter(b=>b.status!=='PAGO')
+  const billsPagas = bills.filter(b=>b.status==='PAGO')
+  const billsAtrasadas = bills.filter(isPastDue)
+  // Configurações de cada popup
+  const configs = {
+    receitas: { title:`Receitas ${ano}`, subtitle:`${receitas.length} entradas · ${fmtBRL(stats.totalReceitas)}` },
+    gastos:   { title:`Gastos ${ano}`,   subtitle:`${bills.length} contas · ${fmtBRL(stats.totalGastos)}` },
+    saldo:    { title:`Saldo do ano ${ano}`, subtitle:'Receitas − Gastos por mês' },
+    patrimonio: { title:'Patrimônio total', subtitle:`Contas + Investimentos + Bens · ${fmtBRL(stats.patrimonio)}` },
+    pagas:    { title:'Contas pagas', subtitle:`${billsPagas.length} contas · ${fmtBRL(stats.pago)}` },
+    aberto:   { title:'Contas em aberto', subtitle:`${billsAbertas.length} contas · ${fmtBRL(stats.aberto)}` },
+    metas:    { title:'Metas', subtitle:`${stats.goalsAtivas} ativas / ${goals.length} total` },
+    patrimItens: { title:'Itens de patrimônio', subtitle:`${contas.length} contas · ${investimentos.length} invest · ${bens.length} bens` },
+    mesAtual: { title:`Resumo de ${mesAtualNome}`, subtitle:'Saldo do mês corrente' },
+    receitasMes:{title:`Receitas ${mesFiltro}`, subtitle:`${recMesAtual.length} entradas`},
+    gastosMes:{title:`Gastos ${mesFiltro}`, subtitle:`${billsMesAtual.length} contas`},
+    saldoMes:{title:`Saldo de ${mesFiltro}`, subtitle:'Receitas − Gastos'},
+    atrasados:{title:'Contas atrasadas', subtitle:`${billsAtrasadas.length} contas`}
+  }
+  const cfg = configs[popup] || { title:'Detalhes', subtitle:'' }
+  const ListRec = ({items}) => items.length===0 ? html`<div class="text-slate-400 text-sm py-6 text-center">Sem registros.</div>` :
+    html`<ul class="space-y-2 max-h-[50vh] overflow-y-auto scrollbar-thin -mx-1 px-1">${items.map(r=>html`<li key=${r.id} class="flex items-center gap-3 p-2.5 rounded-lg border border-emerald-500/20 bg-emerald-500/5">
+      <div class="flex-1 min-w-0"><div class="text-sm font-medium text-white truncate">${r.descricao||'—'}</div><div class="text-[10px] text-slate-400">${r.origem||''} · ${r.mes} ${r.ano}</div></div>
+      <div class="text-sm font-bold text-emerald-400 num-anim">+${fmtBRL(r.valor).replace('R$','').trim()}</div>
+    </li>`)}</ul>`
+  const ListBills = ({items, showPay=false}) => items.length===0 ? html`<div class="text-slate-400 text-sm py-6 text-center">Sem registros.</div>` :
+    html`<ul class="space-y-2 max-h-[50vh] overflow-y-auto scrollbar-thin -mx-1 px-1">${items.map(b=>html`<li key=${b.id} class="flex items-center gap-3 p-2.5 rounded-lg border border-white/10 bg-white/5">
+      <div class="flex-1 min-w-0"><div class="text-sm font-medium text-white truncate">${b.conta||'—'}</div><div class="text-[10px] text-slate-400 flex gap-2 items-center"><${StatusPill} status=${computedStatus(b)}/><span>${b.tipoGasto||'—'}</span> · <span>${b.mes} ${b.ano}</span>${b.vencimento && html` · <span>${fmtDate(b.vencimento)}</span>`}</div></div>
+      <div class="text-right"><div class="text-sm font-bold text-coral-400 num-anim">${fmtBRL(b.valor)}</div>${showPay && html`<button onClick=${()=>togglePagoLocal(b)} class=${`mt-1 text-[10px] px-2 py-1 rounded-md smooth font-bold ${b.status==='PAGO'?'bg-amber-500/15 text-amber-300 border border-amber-500/30':'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30'}`}>${b.status==='PAGO'?'↩ Reabrir':'✓ Pagar'}</button>`}</div>
+    </li>`)}</ul>`
+  const ListPatrim = ({items, label, formatter=(it)=>fmtBRL(it.valor||it.saldo||0)}) => items.length===0 ? null :
+    html`<div><div class="text-[10px] tracking-premium text-slate-400 mb-2">${label}</div><ul class="space-y-1.5">${items.map(it=>html`<li key=${it.id} class="flex items-center gap-3 p-2 rounded-lg border border-white/10 bg-white/5">
+      <div class="flex-1 min-w-0"><div class="text-sm font-medium text-white truncate">${it.nome||it.titulo}</div><div class="text-[10px] text-slate-400">${it.tipo||it.categoria||it.banco||''}</div></div>
+      <div class="text-sm font-bold text-brand-400 num-anim">${formatter(it)}</div>
+    </li>`)}</ul></div>`
+  return html`<${Modal} open=${!!popup} onClose=${close} title=${cfg.title} subtitle=${cfg.subtitle}>
+    ${popup==='receitas' && html`<${ListRec} items=${receitas}/>`}
+    ${popup==='gastos' && html`<${ListBills} items=${bills} showPay=${true}/>`}
+    ${popup==='pagas' && html`<${ListBills} items=${billsPagas} showPay=${true}/>`}
+    ${popup==='aberto' && html`<${ListBills} items=${billsAbertas} showPay=${true}/>`}
+    ${popup==='gastosMes' && html`<${ListBills} items=${billsMesAtual} showPay=${true}/>`}
+    ${popup==='receitasMes' && html`<${ListRec} items=${recMesAtual}/>`}
+    ${popup==='atrasados' && html`<${ListBills} items=${billsAtrasadas} showPay=${true}/>`}
+    ${popup==='metas' && (goals.length===0 ? html`<div class="text-slate-400 text-sm py-6 text-center">Crie suas primeiras metas em "Metas".</div>` :
+      html`<ul class="space-y-2 max-h-[50vh] overflow-y-auto scrollbar-thin -mx-1 px-1">${goals.map(m=>{const pct = m.valor ? Math.min(100, Math.max(0,((Number(m.valorAtual)||0)/Number(m.valor))*100)) : 0; return html`<li key=${m.id} class="p-3 rounded-lg border border-white/10 bg-white/5">
+        <div class="flex items-center gap-2"><span>${m.icone||'🎯'}</span><div class=${`flex-1 text-sm font-medium ${m.concluido?'line-through text-slate-400':'text-white'}`}>${m.titulo}</div><${PrioridadeBadge} p=${m.prioridade}/></div>
+        ${m.valor && html`<div class="mt-2"><div class="flex items-center justify-between text-[10px] mb-1"><span class="text-slate-400">${fmtBRL(m.valorAtual||0)} / ${fmtBRL(m.valor)}</span><span class="font-bold text-brand-400">${pct.toFixed(0)}%</span></div><div class="h-1.5 bg-white/5 rounded-full overflow-hidden"><div class="h-full gradient-cb" style=${{width:`${pct}%`}}/></div></div>`}
+      </li>`})}</ul>`)}
+    ${popup==='saldo' && html`<ul class="space-y-1.5 max-h-[50vh] overflow-y-auto scrollbar-thin">${MONTHS.map((m,i)=>{const r=recPorMes[m]||0,g=gastoPorMes[m]||0,s=r-g; return html`<li key=${m} class="flex items-center gap-3 p-2 rounded-lg border border-white/10 bg-white/5">
+      <div class="w-12 text-xs text-slate-400">${MONTHS_SHORT[i]}</div>
+      <div class="flex-1 flex items-center gap-3 text-[10px]"><span class="text-emerald-400 num-anim">+${fmtBRL(r).replace('R$','').trim()}</span><span class="text-coral-400 num-anim">−${fmtBRL(g).replace('R$','').trim()}</span></div>
+      <div class=${`text-sm font-bold num-anim ${s>=0?'text-emerald-400':'text-coral-500'}`}>${fmtBRL(s)}</div>
+    </li>`})}<li class="flex items-center gap-3 p-3 rounded-lg border border-brand-400/30 bg-brand-400/5 mt-3 font-bold">
+      <div class="flex-1 text-sm text-white">Saldo do ano</div>
+      <div class=${`text-base ${stats.saldo>=0?'text-emerald-400':'text-coral-500'}`}>${fmtBRL(stats.saldo)}</div>
+    </li></ul>`}
+    ${popup==='patrimonio' && html`<div class="space-y-3">
+      <${ListPatrim} items=${contas} label="CONTAS BANCÁRIAS" formatter=${(it)=>fmtBRL(it.saldo)}/>
+      <${ListPatrim} items=${investimentos} label="INVESTIMENTOS"/>
+      <${ListPatrim} items=${bens} label="BENS"/>
+      <div class="flex items-center gap-3 p-3 rounded-lg border border-brand-400/30 bg-brand-400/5 font-bold">
+        <div class="flex-1 text-sm text-white">Total</div>
+        <div class="text-base text-brand-400">${fmtBRL(stats.patrimonio)}</div>
+      </div>
+    </div>`}
+    ${popup==='patrimItens' && html`<div class="space-y-3">
+      <${ListPatrim} items=${contas} label=${`CONTAS (${contas.length})`} formatter=${(it)=>fmtBRL(it.saldo)}/>
+      <${ListPatrim} items=${investimentos} label=${`INVESTIMENTOS (${investimentos.length})`}/>
+      <${ListPatrim} items=${bens} label=${`BENS (${bens.length})`}/>
+    </div>`}
+    ${popup==='mesAtual' && html`<div class="space-y-3">
+      <div class="grid grid-cols-3 gap-2">
+        <div class="p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 text-center"><div class="text-[10px] text-emerald-400 tracking-premium">RECEITAS</div><div class="text-base font-bold text-emerald-400 num-anim">${fmtBRL(recPorMes[mesAtualNome]||0)}</div></div>
+        <div class="p-3 rounded-lg border border-coral-500/30 bg-coral-500/5 text-center"><div class="text-[10px] text-coral-400 tracking-premium">GASTOS</div><div class="text-base font-bold text-coral-400 num-anim">${fmtBRL(gastoPorMes[mesAtualNome]||0)}</div></div>
+        <div class="p-3 rounded-lg border border-brand-400/30 bg-brand-400/5 text-center"><div class="text-[10px] text-brand-400 tracking-premium">SALDO</div><div class=${`text-base font-bold num-anim ${(recPorMes[mesAtualNome]||0)-(gastoPorMes[mesAtualNome]||0)>=0?'text-emerald-400':'text-coral-500'}`}>${fmtBRL((recPorMes[mesAtualNome]||0)-(gastoPorMes[mesAtualNome]||0))}</div></div>
+      </div>
+      ${billsMesAtual.length>0 && html`<div><div class="text-[10px] tracking-premium text-coral-400 mb-2">CONTAS DO MÊS</div><${ListBills} items=${billsMesAtual} showPay=${true}/></div>`}
+      ${recMesAtual.length>0 && html`<div><div class="text-[10px] tracking-premium text-emerald-400 mb-2">RECEITAS DO MÊS</div><${ListRec} items=${recMesAtual}/></div>`}
+    </div>`}
+    ${popup==='saldoMes' && html`<div class="space-y-3">
+      <div class="grid grid-cols-3 gap-2">
+        <div class="p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 text-center"><div class="text-[10px] text-emerald-400 tracking-premium">RECEITAS</div><div class="text-base font-bold text-emerald-400">${fmtBRL(mesStats?.receitas||0)}</div></div>
+        <div class="p-3 rounded-lg border border-coral-500/30 bg-coral-500/5 text-center"><div class="text-[10px] text-coral-400 tracking-premium">GASTOS</div><div class="text-base font-bold text-coral-400">${fmtBRL(mesStats?.gastos||0)}</div></div>
+        <div class="p-3 rounded-lg border border-brand-400/30 bg-brand-400/5 text-center"><div class="text-[10px] text-brand-400 tracking-premium">SALDO</div><div class=${`text-base font-bold ${(mesStats?.saldo||0)>=0?'text-emerald-400':'text-coral-500'}`}>${fmtBRL(mesStats?.saldo||0)}</div></div>
+      </div>
+    </div>`}
+  <//>`
+}
+
+// ---- Painel Financeiro (Dashboard) ----
+function Dashboard({ ano, setAno }) {
+  const { user } = useAuth()
+  const [bills, setBills] = useState([])
+  const [goals, setGoals] = useState([])
+  const [receitas, setReceitas] = useState([])
+  const [contas, setContas] = useState([])
+  const [investimentos, setInvestimentos] = useState([])
+  const [bens, setBens] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [mesFiltro, setMesFiltro] = useState('TODOS')
+  const [chartType, setChartType] = useState('line')
+  const [showHojeModal, setShowHojeModal] = useState(false)
+  const [popup, setPopup] = useState(null) // {kind: 'receitas'|'gastos'|'saldo'|'patrimonio'|'pagas'|'aberto'|'metas'|'patrimItens'|'mesAtual'}
+  const togglePagoLocal = async (bill) => {
+    const novo = bill.status==='PAGO' ? 'EM ABERTO' : 'PAGO'
+    await updateDocFn(user.uid,'bills', bill.id, { status: novo })
+    setBills(bs => bs.map(x => x.id===bill.id ? {...x, status:novo} : x))
+    refreshNotifications()
+  }
+  const [refreshTick, setRefreshTick] = useState(0)
+  useEffect(() => { if(!user) return; setLoading(true); Promise.all([listDocs(user.uid,'bills',where('ano','==',ano)),listDocs(user.uid,'goals'),listDocs(user.uid,'receitas',where('ano','==',ano)),listDocs(user.uid,'contas-saldo'),listDocs(user.uid,'investimentos'),listDocs(user.uid,'bens')]).then(([b,g,r,c,i,bn]) => { setBills(b); setGoals(g); setReceitas(r); setContas(c); setInvestimentos(i); setBens(bn) }).finally(()=>setLoading(false)) }, [user, ano, refreshTick])
+  useEffect(() => { const h = () => setRefreshTick(t=>t+1); window.addEventListener('lunaris.data-changed', h); return () => window.removeEventListener('lunaris.data-changed', h) }, [])
+  const stats = useMemo(() => { const totalGastos=bills.reduce((s,b)=>s+(Number(b.valor)||0),0); const pago=bills.filter(b=>b.status==='PAGO').reduce((s,b)=>s+(Number(b.valor)||0),0); const totalReceitas=receitas.reduce((s,r)=>s+(Number(r.valor)||0),0); const patrimonio=contas.reduce((s,c)=>s+(Number(c.saldo)||0),0)+investimentos.reduce((s,i)=>s+(Number(i.valor)||0),0)+bens.reduce((s,b)=>s+(Number(b.valor)||0),0); return { totalGastos, pago, aberto:totalGastos-pago, totalReceitas, saldo:totalReceitas-totalGastos, patrimonio, goalsAtivas:goals.filter(g=>!g.concluido).length } }, [bills,goals,receitas,contas,investimentos,bens])
+  const porMes = useMemo(() => { const map = Object.fromEntries(MONTHS.map(m => [m, {total:0,pago:0,aberto:0,qtde:0,receita:0}])); for (const b of bills) { if(!map[b.mes]) continue; const v=Number(b.valor)||0; map[b.mes].total+=v; map[b.mes].qtde+=1; if (b.status==='PAGO') map[b.mes].pago+=v; else map[b.mes].aberto+=v } for (const r of receitas) { if(!map[r.mes]) continue; map[r.mes].receita += Number(r.valor)||0 } return MONTHS.map((m,i)=>({mes:m, short:MONTHS_SHORT[i], ...map[m]})) }, [bills, receitas])
+  const mesStats = useMemo(() => { if (mesFiltro==='TODOS') return null; const mb=bills.filter(b=>b.mes===mesFiltro); const mr=receitas.filter(r=>r.mes===mesFiltro); const g=mb.reduce((s,b)=>s+(Number(b.valor)||0),0); const r=mr.reduce((s,x)=>s+(Number(x.valor)||0),0); const p=mb.filter(b=>b.status==='PAGO').reduce((s,b)=>s+(Number(b.valor)||0),0); const atrasados=mb.filter(isPastDue).length; return { gastos:g, receitas:r, saldo:r-g, pago:p, aberto:g-p, qtdeContas:mb.length, atrasados } }, [bills, receitas, mesFiltro])
+  const porMesF = mesFiltro==='TODOS' ? porMes : porMes.filter(m=>m.mes===mesFiltro)
+  const maxMesF = Math.max(1, ...porMesF.map(m=>Math.max(m.total, m.receita)))
+  const mesAtual = new Date().getMonth()
+  const hoje = new Date()
+  const horaCur = hoje.getHours()
+  const saudacao = horaCur < 12 ? 'Bom dia' : horaCur < 18 ? 'Boa tarde' : 'Boa noite'
+  const nomeUsr = (user?.displayName || user?.email?.split('@')[0] || 'você').split(' ')[0]
+  const mesAtualNome = MONTHS[hoje.getMonth()]
+  // Resumo do dia: contas que vencem hoje + receitas com data hoje
+  const isoHoje = todayISO()
+  const contasHoje = bills.filter(b => b.vencimento === isoHoje)
+  const receitasHoje = receitas.filter(r => r.data === isoHoje)
+  const totalContasHoje = contasHoje.reduce((s,b)=>s+(Number(b.valor)||0),0)
+  const totalReceitasHoje = receitasHoje.reduce((s,r)=>s+(Number(r.valor)||0),0)
+  // Resumo do mês atual
+  const billsMesAtual = bills.filter(b => b.mes === mesAtualNome)
+  const recMesAtual = receitas.filter(r => r.mes === mesAtualNome)
+  const gastoMesAtual = billsMesAtual.reduce((s,b)=>s+(Number(b.valor)||0),0)
+  const recebMesAtual = recMesAtual.reduce((s,r)=>s+(Number(r.valor)||0),0)
+  const atrasadosCount = billsMesAtual.filter(isPastDue).length
+  return html`<${React.Fragment}>
+    <!-- Welcome banner -->
+    <div class="relative overflow-hidden rounded-2xl glass-strong p-5 mb-5 animate-slide-up">
+      <div class="absolute -top-10 -right-10 w-44 h-44 rounded-full blur-3xl opacity-30 pointer-events-none" style=${{background:'#00F0FF'}}></div>
+      <div class="absolute -bottom-10 -left-10 w-44 h-44 rounded-full blur-3xl opacity-20 pointer-events-none" style=${{background:'#7B5CFF'}}></div>
+      <div class="relative grid md:grid-cols-3 gap-4">
+        <div class="md:col-span-1">
+          <div class="text-[10px] tracking-premium text-brand-400">${saudacao.toUpperCase()}</div>
+          <h1 class="text-2xl md:text-3xl font-display font-extrabold text-white mt-1">Bem-vindo, <span class="gradient-text">${nomeUsr}</span> 👋</h1>
+          <p class="text-xs text-slate-400 mt-1">${hoje.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}</p>
+        </div>
+        <div class="md:col-span-2 grid grid-cols-2 gap-3">
+          <button onClick=${()=>setShowHojeModal(true)} class="rounded-xl p-3 border border-white/10 bg-white/5 hover:bg-white/10 hover:border-brand-400/40 smooth text-left cursor-pointer">
+            <div class="text-[10px] tracking-premium text-slate-400 mb-1 flex items-center justify-between">HOJE ${(contasHoje.length>0||receitasHoje.length>0) && html`<span class="text-brand-400">→</span>`}</div>
+            ${contasHoje.length===0 && receitasHoje.length===0 ? html`<div class="text-sm text-slate-300">Nenhum vencimento hoje ✓</div>` :
+              html`<div class="space-y-1">
+                ${contasHoje.length>0 && html`<div class="text-xs flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-coral-500 animate-pulse"/><span class="text-coral-400 font-medium">${contasHoje.length} conta${contasHoje.length>1?'s':''} vence${contasHoje.length>1?'m':''}</span> <span class="text-slate-400">· ${fmtBRL(totalContasHoje)}</span></div>`}
+                ${receitasHoje.length>0 && html`<div class="text-xs flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"/><span class="text-emerald-400 font-medium">${receitasHoje.length} receita${receitasHoje.length>1?'s':''}</span> <span class="text-slate-400">· ${fmtBRL(totalReceitasHoje)}</span></div>`}
+              </div>`}
+          </button>
+          <button onClick=${()=>setPopup('mesAtual')} class="rounded-xl p-3 border border-white/10 bg-white/5 hover:bg-white/10 hover:border-brand-400/40 smooth text-left cursor-pointer">
+            <div class="text-[10px] tracking-premium text-slate-400 mb-1 flex items-center justify-between">${mesAtualNome} <span class="text-brand-400">→</span></div>
+            <div class="flex items-baseline gap-2"><span class=${`text-lg font-bold num-anim ${recebMesAtual-gastoMesAtual>=0?'text-emerald-400':'text-coral-500'}`}>${fmtBRL(recebMesAtual-gastoMesAtual)}</span><span class="text-[10px] text-slate-500">saldo</span></div>
+            <div class="text-[10px] text-slate-400 mt-0.5">+${fmtBRL(recebMesAtual)} · −${fmtBRL(gastoMesAtual)}${atrasadosCount>0?html` · <span class="text-coral-400">${atrasadosCount} atrasada${atrasadosCount>1?'s':''}</span>`:''}</div>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center justify-between gap-3 mb-5 flex-wrap">
+      <h2 class="text-xl md:text-2xl font-display font-bold text-slate-800 dark:text-white tracking-tight">Painel Financeiro</h2>
+      <div class="flex items-center gap-2 flex-wrap">
+        <select value=${mesFiltro} onChange=${ev=>setMesFiltro(ev.target.value)} class=${selectCls + ' w-auto py-1.5'}><option value="TODOS">Todos os meses</option>${MONTHS.map(m=>html`<option key=${m} value=${m}>${m}</option>`)}</select>
+        <select value=${ano} onChange=${ev=>setAno(Number(ev.target.value))} class=${selectCls + ' w-auto py-1.5'}>${[2025,2026,2027,2028].map(y=>html`<option key=${y} value=${y}>${y}</option>`)}</select>
+      </div>
+    </div>
+    ${mesFiltro==='TODOS' ? html`<${React.Fragment}>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+        <${StatCard} label=${`Receitas ${ano}`} value=${fmtBRL(stats.totalReceitas)} hint=${`${receitas.length} entradas`} accent="green" onClick=${()=>setPopup('receitas')}/>
+        <${StatCard} label=${`Gastos ${ano}`} value=${fmtBRL(stats.totalGastos)} hint=${`${bills.length} contas`} accent="coral" onClick=${()=>setPopup('gastos')}/>
+        <${StatCard} label="Saldo do ano" value=${fmtBRL(stats.saldo)} hint="receitas − gastos" accent=${stats.saldo>=0?'green':'coral'} onClick=${()=>setPopup('saldo')}/>
+        <${StatCard} label="Patrimônio total" value=${fmtBRL(stats.patrimonio)} hint="contas + invest + bens" accent="cyan" onClick=${()=>setPopup('patrimonio')}/>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+        <${StatCard} label="Contas pagas" value=${fmtBRL(stats.pago)} accent="green" onClick=${()=>setPopup('pagas')}/>
+        <${StatCard} label="Em aberto" value=${fmtBRL(stats.aberto)} accent="coral" onClick=${()=>setPopup('aberto')}/>
+        <${StatCard} label="Metas ativas" value=${stats.goalsAtivas} hint=${`${goals.length} total`} accent="purple" onClick=${()=>setPopup('metas')}/>
+        <${StatCard} label="Itens patrimônio" value=${contas.length+investimentos.length+bens.length} hint=${`${contas.length}c · ${investimentos.length}i · ${bens.length}b`} accent="blue" onClick=${()=>setPopup('patrimItens')}/>
+      </div>
+    <//>` : html`<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+      <${StatCard} label=${`Receitas ${mesFiltro}`} value=${fmtBRL(mesStats.receitas)} accent="green" onClick=${()=>setPopup('receitasMes')}/>
+      <${StatCard} label=${`Gastos ${mesFiltro}`} value=${fmtBRL(mesStats.gastos)} hint=${`${mesStats.qtdeContas} contas`} accent="coral" onClick=${()=>setPopup('gastosMes')}/>
+      <${StatCard} label="Saldo do mês" value=${fmtBRL(mesStats.saldo)} accent=${mesStats.saldo>=0?'green':'coral'} onClick=${()=>setPopup('saldoMes')}/>
+      <${StatCard} label="Atrasados" value=${mesStats.atrasados} hint=${`${fmtBRL(mesStats.aberto)} em aberto`} accent="coral" onClick=${()=>setPopup('atrasados')}/>
+    </div>`}
+    <div class="grid lg:grid-cols-3 gap-4 mb-5">
+      <div class="lg:col-span-2"><${Card} title="Evolução financeira" subtitle=${mesFiltro==='TODOS'?`Ano ${ano}`:`${mesFiltro} ${ano}`} action=${html`<div class="flex bg-white/5 rounded-lg p-0.5 text-xs flex-wrap">${[['line','Linhas','〰'],['bars','Barras','▬'],['towers','Torres','▮']].map(([k,l,ic]) => html`<button key=${k} onClick=${()=>setChartType(k)} class=${`px-2.5 py-1 rounded smooth ${chartType===k?'gradient-cb text-white font-semibold':'text-slate-400 hover:text-white'}`} title=${l}>${ic} ${l}</button>`)}</div>`}>
+      ${loading ? html`<div class="text-slate-400 text-sm py-10 text-center">Carregando…</div>` : chartType==='line' ? html`<${ChartLine} porMes=${porMesF} mesAtual=${mesAtual} ano=${ano}/>` : chartType==='bars' ? html`<${ChartBars} porMes=${porMesF} maxMes=${maxMesF} mesAtual=${mesAtual} ano=${ano}/>` : html`<${ChartTowers} porMes=${porMesF} maxMes=${maxMesF} mesAtual=${mesAtual} ano=${ano}/>`}
+      <div class="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 mt-3 flex-wrap">
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 bg-emerald-400 rounded-sm"/> Receita / Pago</span>
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm" style=${{background:'#FF4D6D'}}/> Em aberto</span>
+      </div>
+    <//></div>
+    <div><${ChartCategoria} bills=${mesFiltro==='TODOS' ? bills : bills.filter(b=>b.mes===mesFiltro)}/></div>
+  </div>
+  <${TransacoesRecentes} bills=${bills} receitas=${receitas}/>
+  <${StatPopup} popup=${popup} setPopup=${setPopup} ano=${ano} mesAtualNome=${mesAtualNome} bills=${bills} receitas=${receitas} contas=${contas} investimentos=${investimentos} bens=${bens} goals=${goals} stats=${stats} mesStats=${mesStats} mesFiltro=${mesFiltro} togglePagoLocal=${togglePagoLocal}/>
+  <${Modal} open=${showHojeModal} onClose=${()=>setShowHojeModal(false)} title=${`Vencimentos de hoje`} subtitle=${hoje.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})}>
+    ${contasHoje.length===0 && receitasHoje.length===0 ? html`<div class="text-center py-6"><div class="text-4xl mb-2">✓</div><div class="text-sm text-slate-300">Nada vencendo hoje. Aproveite!</div></div>` :
+      html`<div class="space-y-3">
+        ${contasHoje.length>0 && html`<div>
+          <div class="text-[10px] tracking-premium text-coral-400 mb-2">CONTAS A PAGAR</div>
+          <ul class="space-y-2">
+            ${contasHoje.map(b => html`<li key=${b.id} class="flex items-center gap-3 p-3 rounded-lg border border-white/10 bg-white/5">
+              <div class="flex-1 min-w-0">
+                <div class="text-sm font-medium text-white">${b.conta}</div>
+                <div class="text-[10px] text-slate-400 flex gap-2"><${StatusPill} status=${computedStatus(b)}/> <span>${b.tipoGasto||'—'}</span> · <span>${b.formaPagamento||''}</span></div>
+              </div>
+              <div class="text-right">
+                <div class="text-sm font-bold text-coral-400 num-anim">${fmtBRL(b.valor)}</div>
+                <button onClick=${()=>togglePagoLocal(b)} class=${`mt-1 text-[10px] px-2 py-1 rounded-md smooth font-bold ${b.status==='PAGO'?'bg-amber-500/15 text-amber-300 border border-amber-500/30':'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30'}`}>${b.status==='PAGO'?'↩ Reabrir':'✓ Marcar pago'}</button>
+              </div>
+            </li>`)}
+          </ul>
+        </div>`}
+        ${receitasHoje.length>0 && html`<div>
+          <div class="text-[10px] tracking-premium text-emerald-400 mb-2">RECEITAS DO DIA</div>
+          <ul class="space-y-2">
+            ${receitasHoje.map(r => html`<li key=${r.id} class="flex items-center gap-3 p-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5">
+              <div class="flex-1 min-w-0"><div class="text-sm font-medium text-white">${r.descricao}</div><div class="text-[10px] text-slate-400">${r.origem||'—'}</div></div>
+              <div class="text-sm font-bold text-emerald-400 num-anim">+${fmtBRL(r.valor).replace('R$','').trim()}</div>
+            </li>`)}
+          </ul>
+        </div>`}
+        <div class="pt-3 border-t border-white/10 flex justify-between items-center text-xs">
+          <span class="text-slate-400">Total do dia</span>
+          <span class=${`font-bold ${totalReceitasHoje-totalContasHoje>=0?'text-emerald-400':'text-coral-500'}`}>${fmtBRL(totalReceitasHoje-totalContasHoje)}</span>
+        </div>
+      </div>`}
+  <//>
+<//>`
+}
+
+// ---- Contas ----
+function Contas() {
+  const { user } = useAuth()
+  const now = new Date()
+  const [ano, setAno] = useState(now.getFullYear())
+  const [mes, setMes] = useState(MONTHS[now.getMonth()])
+  const [bills, setBills] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [filter, setFilter] = useState('TODAS')
+  const [modal, setModal] = useState(false)
+  const [editing, setEditing] = useState(null)
+  const empty = { conta:'', valor:'', vencimento:'', formaPagamento:'PIX', status:'EM ABERTO', tipoGasto:'ESSENCIAL', repete:false, ateMes:'DEZEMBRO', parcelas:1 }
+  const [form, setForm] = useState(empty)
+  useEffect(() => { if(!user) return; setLoading(true); listBills(user.uid,mes,ano).then(setBills).finally(()=>setLoading(false)) }, [user,mes,ano])
+  const stats = useMemo(() => { const total=bills.reduce((s,b)=>s+(Number(b.valor)||0),0); const pago=bills.filter(b=>b.status==='PAGO').reduce((s,b)=>s+(Number(b.valor)||0),0); const atrasadas=bills.filter(isPastDue).length; return { total, pago, aberto:total-pago, qtde:bills.length, atrasadas } }, [bills])
+  const filtered = useMemo(() => { if (filter==='TODAS') return bills; if (filter==='ATRASADO') return bills.filter(isPastDue); if (filter==='EM ABERTO') return bills.filter(b=>b.status!=='PAGO'&&!isPastDue(b)); return bills.filter(b=>b.status===filter) }, [bills, filter])
+  const openNew = () => { setEditing(null); setForm({...empty}); setModal(true) }
+  const openEdit = (b) => { setEditing(b); setForm({ conta:b.conta||'', valor:b.valor??'', vencimento:b.vencimento||'', formaPagamento:b.formaPagamento||'PIX', status:b.status||'EM ABERTO', tipoGasto:b.tipoGasto||'ESSENCIAL', repete:false, ateMes:'DEZEMBRO', parcelas:1 }); setModal(true) }
+  const save = async (ev) => {
+    ev.preventDefault()
+    const baseVal = form.valor===''?null:Number(form.valor)
+    const base = { conta:form.conta.trim(), valor:baseVal, vencimento:form.vencimento||null, formaPagamento:form.formaPagamento, status:form.status, tipoGasto:form.tipoGasto }
+    if (editing) { const p = {...base, mes, ano}; await updateDocFn(user.uid,'bills',editing.id,p); setBills(bills.map(b=>b.id===editing.id?{...b,...p}:b)) }
+    else if (form.formaPagamento==='CARTAO_CREDITO' && form.parcelas>1) {
+      const n = Math.min(48, Math.max(1, Number(form.parcelas)||1)); const startIdx = MONTHS.indexOf(mes); const created = []
+      for (let i = 0; i < n; i++) { const mIdx = startIdx+i; const novoAno = ano+Math.floor(mIdx/12); const novoMes = MONTHS[mIdx%12]; const novoVenc = form.vencimento?addMonthsISO(form.vencimento,i):null; const p = {...base, conta:`${base.conta} ${i+1}/${n}`, vencimento:novoVenc, mes:novoMes, ano:novoAno, parcela:{atual:i+1,total:n}}; const r = await createDocFn(user.uid,'bills',p); if (novoMes===mes && novoAno===ano) created.push({id:r.id,...p}) }
+      setBills([...bills, ...created])
+    } else if (form.repete) {
+      const startIdx = MONTHS.indexOf(mes), endIdx = Math.max(startIdx, MONTHS.indexOf(form.ateMes)); const created = []
+      for (let i = startIdx; i <= endIdx; i++) { const novoVenc = form.vencimento?addMonthsISO(form.vencimento, i-startIdx):null; const p = {...base, vencimento:novoVenc, mes:MONTHS[i], ano, recorrente:true}; const r = await createDocFn(user.uid,'bills',p); if (MONTHS[i]===mes) created.push({id:r.id,...p}) }
+      setBills([...bills, ...created])
+    } else { const p = {...base, mes, ano}; const r = await createDocFn(user.uid,'bills',p); setBills([...bills, {id:r.id,...p}]) }
+    refreshNotifications()
+    setModal(false)
+  }
+  const togglePago = async (b) => { const v=b.status==='PAGO'?'EM ABERTO':'PAGO'; await updateDocFn(user.uid,'bills',b.id,{status:v}); setBills(bills.map(x=>x.id===b.id?{...x,status:v}:x)); refreshNotifications() }
+  const remove = async (b) => { if(!confirm(`Excluir "${b.conta}"?`)) return; await deleteDocFn(user.uid,'bills',b.id); setBills(bills.filter(x=>x.id!==b.id)); refreshNotifications() }
+  return html`<${React.Fragment}>
+    <div class="flex items-center justify-between gap-3 mb-5 flex-wrap">
+      <h1 class="text-2xl md:text-3xl font-display font-extrabold text-slate-800 dark:text-white tracking-tight">Contas Mensais</h1>
+      <div class="flex items-center gap-2 flex-wrap">
+        <select value=${mes} onChange=${ev=>setMes(ev.target.value)} class=${selectCls + ' w-auto py-1.5'}>${MONTHS.map(m=>html`<option key=${m} value=${m}>${m}</option>`)}</select>
+        <select value=${ano} onChange=${ev=>setAno(Number(ev.target.value))} class=${selectCls + ' w-auto py-1.5'}>${[2025,2026,2027,2028].map(y=>html`<option key=${y} value=${y}>${y}</option>`)}</select>
+        <button onClick=${openNew} class="btn-neon gradient-cb text-white text-sm font-bold px-4 py-1.5 rounded-lg">+ Nova</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+      <${StatCard} label="Total do mês" value=${fmtBRL(stats.total)} hint=${`${stats.qtde} contas`} accent="cyan"/>
+      <${StatCard} label="Pago" value=${fmtBRL(stats.pago)} accent="green"/>
+      <${StatCard} label="Em aberto" value=${fmtBRL(stats.aberto)} accent="coral"/>
+      <${StatCard} label="Atrasadas" value=${stats.atrasadas} hint=${mes+' / '+ano} accent="coral"/>
+    </div>
+    <${Card} title=${`Contas de ${mes} / ${ano}`} action=${html`<div class="flex bg-white/5 rounded-lg p-0.5 text-xs">${['TODAS','EM ABERTO','PAGO','ATRASADO'].map(f=>html`<button key=${f} onClick=${()=>setFilter(f)} class=${`px-2.5 py-1 rounded smooth ${filter===f?'gradient-cb text-white font-semibold':'text-slate-400 hover:text-white'}`}>${f}</button>`)}</div>`}>
+      ${loading ? html`<div class="text-slate-400 text-sm py-10 text-center">Carregando…</div>` :
+        filtered.length===0 ? html`<div class="text-slate-400 text-sm py-10 text-center">Nenhuma conta neste mês.</div>` :
+        html`<div class="overflow-x-auto -mx-5"><table class="w-full text-sm">
+          <thead><tr class="text-left text-xs text-slate-500 dark:text-slate-400 uppercase tracking-premium border-b border-white/5"><th class="py-2 px-5">Conta</th><th class="py-2 px-2">Tipo</th><th class="py-2 px-2">Vencimento</th><th class="py-2 px-2">Forma</th><th class="py-2 px-2 text-right">Valor</th><th class="py-2 px-2 text-center">Status</th><th class="py-2 px-5 text-right">Ações</th></tr></thead>
+          <tbody>${filtered.map(b => { const dtd=daysToDue(b); const stat=computedStatus(b); const alerta=(dtd===0||dtd===1)&&stat!=='PAGO'; return html`<tr key=${b.id} class=${`border-b border-white/5 hover:bg-white/5 smooth ${alerta?'bg-amber-500/5':''}`}>
+            <td class="py-2.5 px-5 font-medium text-slate-800 dark:text-white">${b.conta||'—'}${b.recorrente?html` <span class="text-[9px] text-brand-400 ml-1" title="Recorrente">↻</span>`:''}${b.parcela?html` <span class="text-[9px] text-purple-400 ml-1" title="Parcela">▣</span>`:''}</td>
+            <td class="py-2.5 px-2 text-slate-400 text-xs">${b.tipoGasto||'—'}</td>
+            <td class="py-2.5 px-2 text-slate-400">${fmtDate(b.vencimento)}${alerta?html` <span class="text-amber-400 text-[10px] block">⚠ vence ${dtd===0?'hoje':'amanhã'}</span>`:''}</td>
+            <td class="py-2.5 px-2 text-slate-400 text-xs">${(b.formaPagamento||'—').replace('CARTAO_CREDITO','CC').replace('CARTAO_DEBITO','DEB')}</td>
+            <td class="py-2.5 px-2 text-right num-anim text-slate-800 dark:text-white font-medium">${fmtBRL(b.valor)}</td>
+            <td class="py-2.5 px-2 text-center"><${StatusPill} status=${stat}/></td>
+            <td class="py-2.5 px-5 text-right whitespace-nowrap">
+              <button onClick=${()=>togglePago(b)} class="text-xs px-2 py-1 mr-1 rounded border border-white/10 hover:border-brand-400/40 text-slate-300 smooth">${b.status==='PAGO'?'Reabrir':'Pagar'}</button>
+              <button onClick=${()=>openEdit(b)} class="text-slate-400 hover:text-white px-1">✏️</button>
+              <button onClick=${()=>remove(b)} class="text-slate-400 hover:text-coral-500 px-1">🗑️</button>
+            </td>
+          </tr>` })}</tbody>
+          <tfoot><tr class="font-semibold text-slate-300"><td class="py-2.5 px-5" colspan="4">Total</td><td class="py-2.5 px-2 text-right num-anim">${fmtBRL(stats.total)}</td><td colspan="2"/></tr></tfoot>
+        </table></div>`}
+    <//>
+    <${Modal} open=${modal} onClose=${()=>setModal(false)} title=${editing?'Editar conta':'Nova conta'} subtitle=${`${mes} / ${ano}`}>
+      <form onSubmit=${save} class="space-y-3 text-sm">
+        <${Field} label="Conta"><input required value=${form.conta} onChange=${ev=>setForm({...form,conta:ev.target.value})} class=${inputCls} placeholder="Ex: Vivo, Luz, Faculdade…"/><//>
+        <div class="grid grid-cols-2 gap-3">
+          <${Field} label="Valor (R$)"><input type="number" step="0.01" value=${form.valor} onChange=${ev=>setForm({...form,valor:ev.target.value})} class=${inputCls} placeholder="0,00"/><//>
+          <${Field} label="Vencimento"><input type="date" value=${form.vencimento||''} onChange=${ev=>setForm({...form,vencimento:ev.target.value})} class=${inputCls}/><//>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <${Field} label="Tipo de Gasto"><select value=${form.tipoGasto} onChange=${ev=>setForm({...form,tipoGasto:ev.target.value})} class=${selectCls}>${TIPOS_GASTO.map(t=>html`<option key=${t}>${t}</option>`)}</select><//>
+          <${Field} label="Status"><select value=${form.status} onChange=${ev=>setForm({...form,status:ev.target.value})} class=${selectCls}>${['EM ABERTO','PAGO'].map(s=>html`<option key=${s}>${s}</option>`)}</select><//>
+        </div>
+        <${Field} label="Forma de Pagamento"><select value=${form.formaPagamento} onChange=${ev=>setForm({...form,formaPagamento:ev.target.value})} class=${selectCls}>${FORMAS_PAG.map(f=>html`<option key=${f}>${f}</option>`)}</select><//>
+        ${!editing && form.formaPagamento==='CARTAO_CREDITO' && html`<div class="p-3 rounded-lg border border-purple-400/30 bg-purple-400/5">
+          <${Field} label="Parcelas"><input type="number" min="1" max="48" value=${form.parcelas} onChange=${ev=>setForm({...form,parcelas:Number(ev.target.value)||1})} class=${inputCls}/><//>
+          <p class="text-[10px] text-slate-400 mt-1">Vamos criar ${form.parcelas} contas, uma em cada mês a partir de ${mes}/${ano}, com vencimento +1 mês a cada parcela.</p>
+        </div>`}
+        ${!editing && form.formaPagamento!=='CARTAO_CREDITO' && html`<div class="p-3 rounded-lg border border-brand-400/30 bg-brand-400/5">
+          <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked=${form.repete} onChange=${ev=>setForm({...form,repete:ev.target.checked})} class="w-4 h-4 rounded text-brand-400"/><span class="text-sm text-slate-200 font-medium">Esta conta se repete todo mês</span></label>
+          ${form.repete && html`<div class="mt-3"><${Field} label="Até qual mês?"><select value=${form.ateMes} onChange=${ev=>setForm({...form,ateMes:ev.target.value})} class=${selectCls}>${MONTHS.map(m=>html`<option key=${m}>${m}</option>`)}</select><//><p class="text-[10px] text-slate-400 mt-1">Criaremos uma conta em cada mês de ${mes} até ${form.ateMes}.</p></div>`}
+        </div>`}
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onClick=${()=>setModal(false)} class="px-4 py-2 rounded-lg text-slate-300 hover:bg-white/5 smooth">Cancelar</button>
+          <button type="submit" class="btn-neon gradient-cb text-white font-bold px-5 py-2 rounded-lg">Salvar</button>
+        </div>
+      </form>
+    <//>
+  <//>`
+}
+
+// ---- Ativos ----
+function Ativos() {
+  const [sub, setSub] = useState('receitas')
+  const subs = [['receitas','Receitas'],['contas-saldo','Contas/Saldo'],['investimentos','Investimentos'],['bens','Bens']]
+  return html`<${React.Fragment}>
+    <div class="flex items-center justify-between gap-3 mb-5 flex-wrap">
+      <h1 class="text-2xl md:text-3xl font-display font-extrabold text-slate-800 dark:text-white tracking-tight">Ativos</h1>
+      <div class="flex bg-white/5 rounded-lg p-0.5 text-xs flex-wrap">${subs.map(([k,l]) => html`<button key=${k} onClick=${()=>setSub(k)} class=${`px-3 py-1.5 rounded smooth ${sub===k?'gradient-cb text-white font-semibold':'text-slate-400 hover:text-white'}`}>${l}</button>`)}</div>
+    </div>
+    ${sub==='receitas' && html`<${Receitas}/>`}
+    ${sub==='contas-saldo' && html`<${ContasSaldo}/>`}
+    ${sub==='investimentos' && html`<${Investimentos}/>`}
+    ${sub==='bens' && html`<${Bens}/>`}
+  <//>`
+}
+
+function Receitas() {
+  const { user } = useAuth()
+  const now = new Date()
+  const [ano, setAno] = useState(now.getFullYear())
+  const [items, setItems] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [modal, setModal] = useState(false)
+  const [editing, setEditing] = useState(null)
+  const [mesFiltro, setMesFiltro] = useState('TODOS')
+  const empty = { descricao:'', valor:'', mes:MONTHS[now.getMonth()], ano:now.getFullYear(), origem:'SALARIO', data:'', repete:false, ateMes:'DEZEMBRO' }
+  const [form, setForm] = useState(empty)
+  useEffect(() => { if(!user) return; setLoading(true); listDocs(user.uid,'receitas',where('ano','==',ano)).then(setItems).finally(()=>setLoading(false)) }, [user, ano])
+  const filteredItems = mesFiltro==='TODOS'?items:items.filter(r=>r.mes===mesFiltro)
+  const stats = useMemo(() => { const total=filteredItems.reduce((s,r)=>s+(Number(r.valor)||0),0); const porMes={}; for(const r of items){porMes[r.mes]=(porMes[r.mes]||0)+(Number(r.valor)||0)}; return {total, qtde:filteredItems.length, mesAtual:porMes[MONTHS[new Date().getMonth()]]||0, totalAno:items.reduce((s,r)=>s+(Number(r.valor)||0),0)} }, [items, filteredItems])
+  const openNew = () => { setEditing(null); setForm({...empty, ano}); setModal(true) }
+  const openEdit = (it) => { setEditing(it); setForm({ descricao:it.descricao||'', valor:it.valor??'', mes:it.mes||MONTHS[0], ano:it.ano, origem:it.origem||'SALARIO', data:it.data||'', repete:false, ateMes:'DEZEMBRO' }); setModal(true) }
+  const save = async (ev) => {
+    ev.preventDefault()
+    const base = {descricao:form.descricao.trim(),valor:form.valor===''?null:Number(form.valor),ano:Number(form.ano),origem:form.origem,data:form.data||null}
+    if (editing) { const p={...base, mes:form.mes}; await updateDocFn(user.uid,'receitas',editing.id,p); setItems(items.map(x=>x.id===editing.id?{...x,...p}:x)) }
+    else if (form.repete) { const start=MONTHS.indexOf(form.mes), end=Math.max(start,MONTHS.indexOf(form.ateMes)); const created = []; for (let i=start;i<=end;i++) { const p={...base, mes:MONTHS[i], recorrente:true}; const r=await createDocFn(user.uid,'receitas',p); created.push({id:r.id,...p}) } setItems([...items, ...created]) }
+    else { const p={...base, mes:form.mes}; const r=await createDocFn(user.uid,'receitas',p); setItems([...items, {id:r.id,...p}]) }
+    setModal(false)
+  }
+  const remove = async (it) => { if(!confirm(`Excluir "${it.descricao}"?`)) return; await deleteDocFn(user.uid,'receitas',it.id); setItems(items.filter(x=>x.id!==it.id)) }
+  return html`<${React.Fragment}>
+    <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+      <div class="text-sm text-slate-400">Entradas / Receitas</div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <select value=${mesFiltro} onChange=${ev=>setMesFiltro(ev.target.value)} class=${selectCls + ' w-auto py-1.5'}><option value="TODOS">Todos os meses</option>${MONTHS.map(m=>html`<option key=${m} value=${m}>${m}</option>`)}</select>
+        <select value=${ano} onChange=${ev=>setAno(Number(ev.target.value))} class=${selectCls + ' w-auto py-1.5'}>${[2025,2026,2027,2028].map(y=>html`<option key=${y} value=${y}>${y}</option>`)}</select>
+        <button onClick=${openNew} class="btn-neon gradient-cb text-white text-sm font-bold px-4 py-1.5 rounded-lg">+ Nova</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-5">
+      <${StatCard} label=${mesFiltro==='TODOS'?`Total ${ano}`:`Total ${mesFiltro}`} value=${fmtBRL(stats.total)} hint=${`${stats.qtde} entradas`} accent="green"/>
+      <${StatCard} label="Este mês" value=${fmtBRL(stats.mesAtual)} accent="green"/>
+      <${StatCard} label="Média mensal" value=${fmtBRL(stats.totalAno/12)} accent="cyan"/>
+    </div>
+    <${Card} title=${mesFiltro==='TODOS'?`Receitas ${ano}`:`Receitas · ${mesFiltro} ${ano}`}>
+      ${loading ? html`<div class="text-slate-400 text-sm py-10 text-center">Carregando…</div>` : filteredItems.length===0 ? html`<div class="text-slate-400 text-sm py-10 text-center">Nenhuma receita.</div>` : html`<div class="overflow-x-auto -mx-5"><table class="w-full text-sm">
+        <thead><tr class="text-left text-xs text-slate-500 dark:text-slate-400 uppercase tracking-premium border-b border-white/5"><th class="py-2 px-5">Descrição</th><th class="py-2 px-2">Mês</th><th class="py-2 px-2">Origem</th><th class="py-2 px-2">Data</th><th class="py-2 px-2 text-right">Valor</th><th class="py-2 px-5 text-right">Ações</th></tr></thead>
+        <tbody>${filteredItems.map(r=>html`<tr key=${r.id} class="border-b border-white/5 hover:bg-white/5 smooth">
+          <td class="py-2.5 px-5 font-medium text-slate-800 dark:text-white">${r.descricao}${r.recorrente?html` <span class="text-[9px] text-brand-400 ml-1">↻</span>`:''}</td>
+          <td class="py-2.5 px-2 text-slate-400">${r.mes}</td><td class="py-2.5 px-2 text-slate-400">${r.origem}</td><td class="py-2.5 px-2 text-slate-400">${fmtDate(r.data)}</td>
+          <td class="py-2.5 px-2 text-right num-anim font-medium text-emerald-400">${fmtBRL(r.valor)}</td>
+          <td class="py-2.5 px-5 text-right whitespace-nowrap"><button onClick=${()=>openEdit(r)} class="text-slate-400 hover:text-white px-1">✏️</button><button onClick=${()=>remove(r)} class="text-slate-400 hover:text-coral-500 px-1">🗑️</button></td>
+        </tr>`)}</tbody>
+      </table></div>`}
+    <//>
+    <${Modal} open=${modal} onClose=${()=>setModal(false)} title=${editing?'Editar receita':'Nova receita'}>
+      <form onSubmit=${save} class="space-y-3 text-sm">
+        <${Field} label="Descrição"><input required value=${form.descricao} onChange=${ev=>setForm({...form,descricao:ev.target.value})} class=${inputCls} placeholder="Salário, Freela, Vale…"/><//>
+        <div class="grid grid-cols-2 gap-3">
+          <${Field} label="Valor (R$)"><input required type="number" step="0.01" value=${form.valor} onChange=${ev=>setForm({...form,valor:ev.target.value})} class=${inputCls}/><//>
+          <${Field} label="Origem"><select value=${form.origem} onChange=${ev=>setForm({...form,origem:ev.target.value})} class=${selectCls}>${['SALARIO','VALE','VR','VT','FREELA','UBER','BONUS','13º','PLR','RESTITUICAO','PIX','OUTRO'].map(o=>html`<option key=${o}>${o}</option>`)}</select><//>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <${Field} label=${form.repete?'Mês inicial':'Mês'}><select value=${form.mes} onChange=${ev=>setForm({...form,mes:ev.target.value})} class=${selectCls}>${MONTHS.map(m=>html`<option key=${m}>${m}</option>`)}</select><//>
+          <${Field} label="Ano"><input type="number" value=${form.ano} onChange=${ev=>setForm({...form,ano:ev.target.value})} class=${inputCls}/><//>
+        </div>
+        ${!editing && html`<div class="p-3 rounded-lg border border-brand-400/30 bg-brand-400/5">
+          <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked=${form.repete} onChange=${ev=>setForm({...form,repete:ev.target.checked})} class="w-4 h-4 rounded text-brand-400"/><span class="text-sm text-slate-200 font-medium">Esta receita se repete todo mês</span></label>
+          ${form.repete && html`<div class="mt-3"><${Field} label="Até qual mês?"><select value=${form.ateMes} onChange=${ev=>setForm({...form,ateMes:ev.target.value})} class=${selectCls}>${MONTHS.map(m=>html`<option key=${m}>${m}</option>`)}</select><//><p class="text-[10px] text-slate-400 mt-1">Vamos criar uma entrada em cada mês de ${form.mes} até ${form.ateMes}.</p></div>`}
+        </div>`}
+        <${Field} label="Data (opcional)"><input type="date" value=${form.data} onChange=${ev=>setForm({...form,data:ev.target.value})} class=${inputCls}/><//>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onClick=${()=>setModal(false)} class="px-4 py-2 rounded-lg text-slate-300 hover:bg-white/5">Cancelar</button><button type="submit" class="btn-neon gradient-cb text-white font-bold px-5 py-2 rounded-lg">Salvar</button></div>
+      </form>
+    <//>
+  <//>`
+}
+
+function ContasSaldo() {
+  const { user } = useAuth()
+  const [items, setItems] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [modal, setModal] = useState(false)
+  const [editing, setEditing] = useState(null)
+  const empty = { nome:'', banco:'', tipo:'CORRENTE', saldo:'', dataAtualizacao:todayISO() }
+  const [form, setForm] = useState(empty)
+  useEffect(() => { if(!user) return; setLoading(true); listDocs(user.uid,'contas-saldo').then(setItems).finally(()=>setLoading(false)) }, [user])
+  const total = items.reduce((s,c)=>s+(Number(c.saldo)||0),0)
+  const openNew = () => { setEditing(null); setForm(empty); setModal(true) }
+  const openEdit = (c) => { setEditing(c); setForm({nome:c.nome||'', banco:c.banco||'', tipo:c.tipo||'CORRENTE', saldo:c.saldo??'', dataAtualizacao:c.dataAtualizacao||todayISO()}); setModal(true) }
+  const save = async (ev) => { ev.preventDefault(); const p={nome:form.nome.trim(),banco:form.banco.trim(),tipo:form.tipo,saldo:form.saldo===''?0:Number(form.saldo),dataAtualizacao:form.dataAtualizacao||null}; if(editing){await updateDocFn(user.uid,'contas-saldo',editing.id,p); setItems(items.map(x=>x.id===editing.id?{...x,...p}:x))} else {const r=await createDocFn(user.uid,'contas-saldo',p); setItems([...items,{id:r.id,...p}])} setModal(false) }
+  const remove = async (c) => { if(!confirm(`Excluir "${c.nome}"?`)) return; await deleteDocFn(user.uid,'contas-saldo',c.id); setItems(items.filter(x=>x.id!==c.id)) }
+  return html`<${React.Fragment}>
+    <div class="flex items-center justify-between mb-3"><div class="text-sm text-slate-400">Contas bancárias / Saldos</div><button onClick=${openNew} class="btn-neon gradient-cb text-white text-sm font-bold px-4 py-1.5 rounded-lg">+ Nova</button></div>
+    <div class="grid grid-cols-2 gap-3 mb-5"><${StatCard} label="Saldo total" value=${fmtBRL(total)} hint=${`${items.length} contas`} accent="cyan"/><${StatCard} label="Última atualização" value=${items.length?fmtDate(items.map(c=>c.dataAtualizacao).filter(Boolean).sort().pop()):'—'} accent="slate"/></div>
+    <${Card} title="Contas">
+      ${loading?html`<div class="text-slate-400 text-sm py-10 text-center">Carregando…</div>`:items.length===0?html`<div class="text-slate-400 text-sm py-10 text-center">Nenhuma conta.</div>`:html`<div class="overflow-x-auto -mx-5"><table class="w-full text-sm">
+        <thead><tr class="text-left text-xs text-slate-400 uppercase tracking-premium border-b border-white/5"><th class="py-2 px-5">Nome</th><th class="py-2 px-2">Banco</th><th class="py-2 px-2">Tipo</th><th class="py-2 px-2">Atualizado</th><th class="py-2 px-2 text-right">Saldo</th><th class="py-2 px-5 text-right">Ações</th></tr></thead>
+        <tbody>${items.map(c=>html`<tr key=${c.id} class="border-b border-white/5">
+          <td class="py-2.5 px-5 font-medium text-white">${c.nome}</td><td class="py-2.5 px-2 text-slate-400">${c.banco||'—'}</td><td class="py-2.5 px-2 text-slate-400">${c.tipo}</td><td class="py-2.5 px-2 text-slate-400">${fmtDate(c.dataAtualizacao)}</td>
+          <td class="py-2.5 px-2 text-right num-anim font-medium text-white">${fmtBRL(c.saldo)}</td>
+          <td class="py-2.5 px-5 text-right whitespace-nowrap"><button onClick=${()=>openEdit(c)} class="text-slate-400 hover:text-white px-1">✏️</button><button onClick=${()=>remove(c)} class="text-slate-400 hover:text-coral-500 px-1">🗑️</button></td>
+        </tr>`)}</tbody>
+      </table></div>`}
+    <//>
+    <${Modal} open=${modal} onClose=${()=>setModal(false)} title=${editing?'Editar conta':'Nova conta'}>
+      <form onSubmit=${save} class="space-y-3 text-sm">
+        <${Field} label="Nome"><input required value=${form.nome} onChange=${ev=>setForm({...form,nome:ev.target.value})} class=${inputCls} placeholder="Ex: Nubank"/><//>
+        <div class="grid grid-cols-2 gap-3"><${Field} label="Banco"><input value=${form.banco} onChange=${ev=>setForm({...form,banco:ev.target.value})} class=${inputCls} placeholder="Nubank, Itaú…"/><//><${Field} label="Tipo"><select value=${form.tipo} onChange=${ev=>setForm({...form,tipo:ev.target.value})} class=${selectCls}>${['CORRENTE','POUPANCA','DIGITAL','CARTEIRA','OUTRO'].map(t=>html`<option key=${t}>${t}</option>`)}</select><//></div>
+        <div class="grid grid-cols-2 gap-3"><${Field} label="Saldo (R$)"><input required type="number" step="0.01" value=${form.saldo} onChange=${ev=>setForm({...form,saldo:ev.target.value})} class=${inputCls}/><//><${Field} label="Atualizado em"><input type="date" value=${form.dataAtualizacao} onChange=${ev=>setForm({...form,dataAtualizacao:ev.target.value})} class=${inputCls}/><//></div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onClick=${()=>setModal(false)} class="px-4 py-2 rounded-lg text-slate-300 hover:bg-white/5">Cancelar</button><button type="submit" class="btn-neon gradient-cb text-white font-bold px-5 py-2 rounded-lg">Salvar</button></div>
+      </form>
+    <//>
+  <//>`
+}
+
+function Investimentos() {
+  const { user } = useAuth()
+  const [items, setItems] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [modal, setModal] = useState(false)
+  const [editing, setEditing] = useState(null)
+  const empty = { nome:'', tipo:'CDB', valorAplicado:'', valor:'', rendimento:'', vencimento:'' }
+  const [form, setForm] = useState(empty)
+  useEffect(() => { if(!user) return; setLoading(true); listDocs(user.uid,'investimentos').then(setItems).finally(()=>setLoading(false)) }, [user])
+  const totalAplic = items.reduce((s,i)=>s+(Number(i.valorAplicado)||0),0)
+  const totalAtual = items.reduce((s,i)=>s+(Number(i.valor)||0),0)
+  const ganho = totalAtual - totalAplic
+  const openNew = () => { setEditing(null); setForm(empty); setModal(true) }
+  const openEdit = (it) => { setEditing(it); setForm({nome:it.nome||'',tipo:it.tipo||'CDB',valorAplicado:it.valorAplicado??'',valor:it.valor??'',rendimento:it.rendimento||'',vencimento:it.vencimento||''}); setModal(true) }
+  const save = async (ev) => { ev.preventDefault(); const p={nome:form.nome.trim(),tipo:form.tipo,valorAplicado:form.valorAplicado===''?0:Number(form.valorAplicado),valor:form.valor===''?0:Number(form.valor),rendimento:form.rendimento||null,vencimento:form.vencimento||null}; if(editing){await updateDocFn(user.uid,'investimentos',editing.id,p); setItems(items.map(x=>x.id===editing.id?{...x,...p}:x))} else {const r=await createDocFn(user.uid,'investimentos',p); setItems([...items,{id:r.id,...p}])} setModal(false) }
+  const remove = async (it) => { if(!confirm(`Excluir "${it.nome}"?`)) return; await deleteDocFn(user.uid,'investimentos',it.id); setItems(items.filter(x=>x.id!==it.id)) }
+  return html`<${React.Fragment}>
+    <div class="flex items-center justify-between mb-3"><div class="text-sm text-slate-400">Investimentos</div><button onClick=${openNew} class="btn-neon gradient-cb text-white text-sm font-bold px-4 py-1.5 rounded-lg">+ Novo</button></div>
+    <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-5"><${StatCard} label="Aplicado" value=${fmtBRL(totalAplic)} accent="slate"/><${StatCard} label="Valor atual" value=${fmtBRL(totalAtual)} hint=${`${items.length} aplicações`} accent="cyan"/><${StatCard} label="Ganho" value=${fmtBRL(ganho)} hint=${`${totalAplic?((ganho/totalAplic)*100).toFixed(1):'0'}%`} accent=${ganho>=0?'green':'coral'}/></div>
+    <${Card} title="Aplicações">
+      ${loading?html`<div class="text-slate-400 text-sm py-10 text-center">Carregando…</div>`:items.length===0?html`<div class="text-slate-400 text-sm py-10 text-center">Nenhum.</div>`:html`<div class="overflow-x-auto -mx-5"><table class="w-full text-sm">
+        <thead><tr class="text-left text-xs text-slate-400 uppercase tracking-premium border-b border-white/5"><th class="py-2 px-5">Nome</th><th class="py-2 px-2">Tipo</th><th class="py-2 px-2">Rendimento</th><th class="py-2 px-2">Venc.</th><th class="py-2 px-2 text-right">Aplicado</th><th class="py-2 px-2 text-right">Atual</th><th class="py-2 px-5 text-right">Ações</th></tr></thead>
+        <tbody>${items.map(it=>html`<tr key=${it.id} class="border-b border-white/5">
+          <td class="py-2.5 px-5 font-medium text-white">${it.nome}</td><td class="py-2.5 px-2 text-slate-400">${it.tipo}</td><td class="py-2.5 px-2 text-slate-400">${it.rendimento||'—'}</td><td class="py-2.5 px-2 text-slate-400">${fmtDate(it.vencimento)}</td>
+          <td class="py-2.5 px-2 text-right num-anim text-slate-300">${fmtBRL(it.valorAplicado)}</td><td class="py-2.5 px-2 text-right num-anim font-medium text-white">${fmtBRL(it.valor)}</td>
+          <td class="py-2.5 px-5 text-right whitespace-nowrap"><button onClick=${()=>openEdit(it)} class="text-slate-400 hover:text-white px-1">✏️</button><button onClick=${()=>remove(it)} class="text-slate-400 hover:text-coral-500 px-1">🗑️</button></td>
+        </tr>`)}</tbody>
+      </table></div>`}
+    <//>
+    <${Modal} open=${modal} onClose=${()=>setModal(false)} title=${editing?'Editar':'Novo investimento'}>
+      <form onSubmit=${save} class="space-y-3 text-sm">
+        <${Field} label="Nome"><input required value=${form.nome} onChange=${ev=>setForm({...form,nome:ev.target.value})} class=${inputCls} placeholder="Ex: Tesouro Selic 2029"/><//>
+        <div class="grid grid-cols-2 gap-3"><${Field} label="Tipo"><select value=${form.tipo} onChange=${ev=>setForm({...form,tipo:ev.target.value})} class=${selectCls}>${['CDB','TESOURO','LCI','LCA','POUPANCA','ACOES','FIIS','CRIPTO','OUTRO'].map(t=>html`<option key=${t}>${t}</option>`)}</select><//><${Field} label="Rendimento"><input value=${form.rendimento} onChange=${ev=>setForm({...form,rendimento:ev.target.value})} class=${inputCls} placeholder="Ex: 100% CDI"/><//></div>
+        <div class="grid grid-cols-2 gap-3"><${Field} label="Aplicado (R$)"><input type="number" step="0.01" value=${form.valorAplicado} onChange=${ev=>setForm({...form,valorAplicado:ev.target.value})} class=${inputCls}/><//><${Field} label="Atual (R$)"><input type="number" step="0.01" value=${form.valor} onChange=${ev=>setForm({...form,valor:ev.target.value})} class=${inputCls}/><//></div>
+        <${Field} label="Vencimento (opcional)"><input type="date" value=${form.vencimento} onChange=${ev=>setForm({...form,vencimento:ev.target.value})} class=${inputCls}/><//>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onClick=${()=>setModal(false)} class="px-4 py-2 rounded-lg text-slate-300 hover:bg-white/5">Cancelar</button><button type="submit" class="btn-neon gradient-cb text-white font-bold px-5 py-2 rounded-lg">Salvar</button></div>
+      </form>
+    <//>
+  <//>`
+}
+
+function Bens() {
+  const { user } = useAuth()
+  const [items, setItems] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [modal, setModal] = useState(false)
+  const [editing, setEditing] = useState(null)
+  const empty = { nome:'', categoria:'VEICULO', valor:'', dataAquisicao:'', observacao:'' }
+  const [form, setForm] = useState(empty)
+  useEffect(() => { if(!user) return; setLoading(true); listDocs(user.uid,'bens').then(setItems).finally(()=>setLoading(false)) }, [user])
+  const total = items.reduce((s,i)=>s+(Number(i.valor)||0),0)
+  const openNew = () => { setEditing(null); setForm(empty); setModal(true) }
+  const openEdit = (it) => { setEditing(it); setForm({nome:it.nome||'',categoria:it.categoria||'VEICULO',valor:it.valor??'',dataAquisicao:it.dataAquisicao||'',observacao:it.observacao||''}); setModal(true) }
+  const save = async (ev) => { ev.preventDefault(); const p={nome:form.nome.trim(),categoria:form.categoria,valor:form.valor===''?0:Number(form.valor),dataAquisicao:form.dataAquisicao||null,observacao:form.observacao||null}; if(editing){await updateDocFn(user.uid,'bens',editing.id,p); setItems(items.map(x=>x.id===editing.id?{...x,...p}:x))} else {const r=await createDocFn(user.uid,'bens',p); setItems([...items,{id:r.id,...p}])} setModal(false) }
+  const remove = async (it) => { if(!confirm(`Excluir "${it.nome}"?`)) return; await deleteDocFn(user.uid,'bens',it.id); setItems(items.filter(x=>x.id!==it.id)) }
+  const grouped = useMemo(()=>{ const g={}; for(const it of items){const k=it.categoria||'OUTRO'; g[k]=g[k]||[]; g[k].push(it)} return g }, [items])
+  return html`<${React.Fragment}>
+    <div class="flex items-center justify-between mb-3"><div class="text-sm text-slate-400">Bens (patrimônio físico)</div><button onClick=${openNew} class="btn-neon gradient-cb text-white text-sm font-bold px-4 py-1.5 rounded-lg">+ Novo</button></div>
+    <div class="grid grid-cols-2 gap-3 mb-5"><${StatCard} label="Valor total" value=${fmtBRL(total)} hint=${`${items.length} itens`} accent="cyan"/><${StatCard} label="Categorias" value=${Object.keys(grouped).length} accent="purple"/></div>
+    <${Card} title="Bens">
+      ${loading?html`<div class="text-slate-400 text-sm py-10 text-center">Carregando…</div>`:items.length===0?html`<div class="text-slate-400 text-sm py-10 text-center">Nenhum.</div>`:html`<div class="space-y-5 -my-2">${Object.entries(grouped).map(([cat,list])=>html`<div key=${cat}>
+        <h4 class="text-xs uppercase tracking-premium text-slate-400 font-semibold mb-2">${cat}</h4>
+        <ul class="divide-y divide-white/5 border border-white/5 rounded-lg">
+          ${list.map(it=>html`<li key=${it.id} class="flex items-center gap-3 px-3 py-2 hover:bg-white/5 smooth">
+            <div class="flex-1 min-w-0"><div class="text-sm text-white font-medium">${it.nome}</div><div class="text-xs text-slate-400">${it.dataAquisicao?`Adquirido em ${fmtDate(it.dataAquisicao)}`:''}${it.observacao?` · ${it.observacao}`:''}</div></div>
+            <div class="text-sm font-medium text-white num-anim">${fmtBRL(it.valor)}</div>
+            <button onClick=${()=>openEdit(it)} class="text-slate-400 hover:text-white px-1">✏️</button>
+            <button onClick=${()=>remove(it)} class="text-slate-400 hover:text-coral-500 px-1">🗑️</button>
+          </li>`)}
+        </ul>
+      </div>`)}</div>`}
+    <//>
+    <${Modal} open=${modal} onClose=${()=>setModal(false)} title=${editing?'Editar bem':'Novo bem'}>
+      <form onSubmit=${save} class="space-y-3 text-sm">
+        <${Field} label="Nome"><input required value=${form.nome} onChange=${ev=>setForm({...form,nome:ev.target.value})} class=${inputCls} placeholder="Ex: Honda Fit 2018"/><//>
+        <div class="grid grid-cols-2 gap-3"><${Field} label="Categoria"><select value=${form.categoria} onChange=${ev=>setForm({...form,categoria:ev.target.value})} class=${selectCls}>${['VEICULO','IMOVEL','ELETRONICO','MOVEL','OUTRO'].map(c=>html`<option key=${c}>${c}</option>`)}</select><//><${Field} label="Valor (R$)"><input required type="number" step="0.01" value=${form.valor} onChange=${ev=>setForm({...form,valor:ev.target.value})} class=${inputCls}/><//></div>
+        <${Field} label="Data de aquisição"><input type="date" value=${form.dataAquisicao} onChange=${ev=>setForm({...form,dataAquisicao:ev.target.value})} class=${inputCls}/><//>
+        <${Field} label="Observação"><input value=${form.observacao} onChange=${ev=>setForm({...form,observacao:ev.target.value})} class=${inputCls}/><//>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onClick=${()=>setModal(false)} class="px-4 py-2 rounded-lg text-slate-300 hover:bg-white/5">Cancelar</button><button type="submit" class="btn-neon gradient-cb text-white font-bold px-5 py-2 rounded-lg">Salvar</button></div>
+      </form>
+    <//>
+  <//>`
+}
+
+// ---- Metas (com progress bars + cover image estilo Objetivos) ----
+const GOAL_IMAGES = {
+  viagem: 'linear-gradient(135deg, #00F0FF22 0%, #7B5CFF22 100%)',
+  casa: 'linear-gradient(135deg, #FF9E3D22 0%, #FF4D6D22 100%)',
+  reserva: 'linear-gradient(135deg, #7B5CFF22 0%, #FF4D6D22 100%)',
+  default: 'linear-gradient(135deg, #00F0FF22 0%, #FF4D6D22 100%)'
+}
+function Metas() {
+  const { user } = useAuth()
+  const [metas, setMetas] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [modal, setModal] = useState(false)
+  const [editing, setEditing] = useState(null)
+  const empty = { titulo:'', prioridade:'MÉDIA', classe:'', valor:'', valorAtual:'', dataAlvo:'', icone:'🎯' }
+  const [form, setForm] = useState(empty)
+  useEffect(()=>{ if(!user) return; setLoading(true); listDocs(user.uid,'goals').then(setMetas).finally(()=>setLoading(false)) }, [user])
+  const openNew = () => { setEditing(null); setForm(empty); setModal(true) }
+  const openEdit = (m) => { setEditing(m); setForm({titulo:m.titulo||'',prioridade:m.prioridade||'MÉDIA',classe:m.classe||'',valor:m.valor??'',valorAtual:m.valorAtual??'',dataAlvo:m.dataAlvo||'',icone:m.icone||'🎯'}); setModal(true) }
+  const save = async (ev) => { ev.preventDefault(); const p={titulo:form.titulo.trim(),prioridade:form.prioridade,classe:form.classe.trim()||null,valor:form.valor===''?null:Number(form.valor),valorAtual:form.valorAtual===''?0:Number(form.valorAtual),dataAlvo:form.dataAlvo||null,icone:form.icone||'🎯',concluido:editing?.concluido||false}; if(editing){await updateDocFn(user.uid,'goals',editing.id,p); setMetas(metas.map(x=>x.id===editing.id?{...x,...p}:x))} else {const r=await createDocFn(user.uid,'goals',p); setMetas([...metas,{id:r.id,...p}])} setModal(false) }
+  const toggle = async (m) => { const v=!m.concluido; await updateDocFn(user.uid,'goals',m.id,{concluido:v}); setMetas(metas.map(x=>x.id===m.id?{...x,concluido:v}:x)) }
+  const remove = async (m) => { if(!confirm(`Excluir "${m.titulo}"?`)) return; await deleteDocFn(user.uid,'goals',m.id); setMetas(metas.filter(x=>x.id!==m.id)) }
+  return html`<${React.Fragment}>
+    <div class="flex items-center justify-between gap-3 mb-5"><h1 class="text-2xl md:text-3xl font-display font-extrabold text-slate-800 dark:text-white tracking-tight">Metas / Objetivos</h1><button onClick=${openNew} class="btn-neon gradient-cb text-white text-sm font-bold px-4 py-1.5 rounded-lg">+ Nova meta</button></div>
+    ${loading ? html`<div class="text-slate-400 text-sm py-10 text-center">Carregando…</div>` : metas.length===0 ? html`<${Card} title="Suas metas"><div class="text-slate-400 text-sm py-10 text-center">Sem metas ainda. Crie sua primeira meta!</div><//>` :
+      html`<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        ${metas.map(m => { const pct = m.valor ? Math.min(100, Math.max(0, ((Number(m.valorAtual)||0)/Number(m.valor))*100)) : 0; return html`<div key=${m.id} class="glass rounded-2xl overflow-hidden smooth hover-lift">
+          <div class="h-32 relative flex items-center justify-center" style=${{background:GOAL_IMAGES[m.classe?.toLowerCase()]||GOAL_IMAGES.default}}>
+            <span class="text-6xl opacity-50">${m.icone||'🎯'}</span>
+            <div class="absolute top-3 right-3"><${PrioridadeBadge} p=${m.prioridade}/></div>
+            ${m.concluido && html`<div class="absolute top-3 left-3"><span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/30">✓ CONCLUÍDA</span></div>`}
+          </div>
+          <div class="p-4">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex-1 min-w-0"><h3 class=${`font-bold text-base ${m.concluido?'line-through text-slate-400':'text-white'}`}>${m.titulo}</h3>${m.classe && html`<div class="text-xs text-slate-400">${m.classe}${m.dataAlvo?` · até ${fmtDate(m.dataAlvo)}`:''}</div>`}</div>
+              <input type="checkbox" checked=${!!m.concluido} onChange=${()=>toggle(m)} class="w-5 h-5 rounded text-brand-400"/>
+            </div>
+            <div class="mt-3">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="text-slate-400 num-anim">${fmtBRL(m.valorAtual||0)} <span class="text-slate-500">/ ${fmtBRL(m.valor)}</span></span>
+                <span class="font-bold text-brand-400">${pct.toFixed(0)}%</span>
+              </div>
+              <div class="h-2 bg-white/5 rounded-full overflow-hidden"><div class="h-full smooth gradient-cb" style=${{width:`${pct}%`,boxShadow:'0 0 8px rgba(0,240,255,0.5)'}}/></div>
+            </div>
+            <div class="mt-3 flex gap-2"><button onClick=${()=>openEdit(m)} class="flex-1 text-xs px-2 py-1.5 rounded border border-white/10 hover:border-brand-400/40 text-slate-300 smooth">Editar</button><button onClick=${()=>remove(m)} class="text-xs px-2 py-1.5 rounded border border-white/10 hover:border-coral-500/40 text-slate-400 hover:text-coral-500 smooth">Excluir</button></div>
+          </div>
+        </div>` })}
+      </div>`}
+    <${Modal} open=${modal} onClose=${()=>setModal(false)} title=${editing?'Editar meta':'Nova meta'}>
+      <form onSubmit=${save} class="space-y-3 text-sm">
+        <${Field} label="Título"><input required value=${form.titulo} onChange=${ev=>setForm({...form,titulo:ev.target.value})} class=${inputCls} placeholder="Ex: Viagem para Europa"/><//>
+        <div class="grid grid-cols-3 gap-3">
+          <${Field} label="Ícone"><input value=${form.icone} onChange=${ev=>setForm({...form,icone:ev.target.value})} class=${inputCls + ' text-center text-xl'} maxLength="2" placeholder="🎯"/><//>
+          <${Field} label="Prioridade"><select value=${form.prioridade} onChange=${ev=>setForm({...form,prioridade:ev.target.value})} class=${selectCls}>${['ALTA','MÉDIA','BAIXA'].map(p=>html`<option key=${p}>${p}</option>`)}</select><//>
+          <${Field} label="Classe"><input value=${form.classe} onChange=${ev=>setForm({...form,classe:ev.target.value})} class=${inputCls} placeholder="viagem, casa…"/><//>
+        </div>
+        <div class="grid grid-cols-2 gap-3"><${Field} label="Valor meta (R$)"><input type="number" step="0.01" value=${form.valor} onChange=${ev=>setForm({...form,valor:ev.target.value})} class=${inputCls}/><//><${Field} label="Valor atual (R$)"><input type="number" step="0.01" value=${form.valorAtual} onChange=${ev=>setForm({...form,valorAtual:ev.target.value})} class=${inputCls}/><//></div>
+        <${Field} label="Data alvo"><input type="date" value=${form.dataAlvo} onChange=${ev=>setForm({...form,dataAlvo:ev.target.value})} class=${inputCls}/><//>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onClick=${()=>setModal(false)} class="px-4 py-2 rounded-lg text-slate-300 hover:bg-white/5">Cancelar</button><button type="submit" class="btn-neon gradient-cb text-white font-bold px-5 py-2 rounded-lg">Salvar</button></div>
+      </form>
+    <//>
+  <//>`
+}
+
+// ---- Renda Extra ----
+function Uber() {
+  const { user } = useAuth()
+  const [entries, setEntries] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [modal, setModal] = useState(false)
+  const [editing, setEditing] = useState(null)
+  const empty = { mes:MONTHS[new Date().getMonth()], ano:new Date().getFullYear(), km:'', litros:'', valorCombustivel:'', valorPedagio:'', valorEmConta:'', observacao:'' }
+  const [form, setForm] = useState(empty)
+  useEffect(()=>{ if(!user) return; setLoading(true); listDocs(user.uid,'uber').then(setEntries).finally(()=>setLoading(false)) }, [user])
+  const stats = useMemo(()=>{ const conta=entries.reduce((s,e)=>s+(Number(e.valorEmConta)||0),0); const comb=entries.reduce((s,e)=>s+(Number(e.valorCombustivel)||0),0); const ped=entries.reduce((s,e)=>s+(Number(e.valorPedagio)||0),0); return { conta, comb, ped, liquido:conta-comb-ped } }, [entries])
+  const num = v => { if(v===''||v==null) return null; const n=Number(v); return Number.isNaN(n)?null:n }
+  const openNew = () => { setEditing(null); setForm(empty); setModal(true) }
+  const openEdit = (e) => { setEditing(e); setForm({...empty,...e}); setModal(true) }
+  const save = async (ev) => { ev.preventDefault(); const p={mes:form.mes,ano:Number(form.ano),km:num(form.km),litros:num(form.litros),valorCombustivel:num(form.valorCombustivel),valorPedagio:num(form.valorPedagio),valorEmConta:num(form.valorEmConta),observacao:form.observacao||null}; if(editing){await updateDocFn(user.uid,'uber',editing.id,p); setEntries(entries.map(x=>x.id===editing.id?{...x,...p}:x))} else {const r=await createDocFn(user.uid,'uber',p); setEntries([...entries,{id:r.id,...p}])} setModal(false) }
+  const remove = async (e) => { if(!confirm(`Excluir ${e.mes}/${e.ano}?`)) return; await deleteDocFn(user.uid,'uber',e.id); setEntries(entries.filter(x=>x.id!==e.id)) }
+  return html`<${React.Fragment}>
+    <div class="flex items-center justify-between gap-3 mb-5"><h1 class="text-2xl md:text-3xl font-display font-extrabold text-slate-800 dark:text-white tracking-tight">Renda Extra</h1><button onClick=${openNew} class="btn-neon gradient-cb text-white text-sm font-bold px-4 py-1.5 rounded-lg">+ Novo</button></div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5"><${StatCard} label="Recebido" value=${fmtBRL(stats.conta)} accent="cyan"/><${StatCard} label="Combustível" value=${fmtBRL(stats.comb)} accent="coral"/><${StatCard} label="Pedágio" value=${fmtBRL(stats.ped)} accent="coral"/><${StatCard} label="Líquido" value=${fmtBRL(stats.liquido)} accent="green"/></div>
+    <${Card} title="Registros">
+      ${loading?html`<div class="text-slate-400 text-sm py-10 text-center">Carregando…</div>`:entries.length===0?html`<div class="text-slate-400 text-sm py-10 text-center">Nenhum.</div>`:html`<div class="overflow-x-auto -mx-5"><table class="w-full text-sm">
+        <thead><tr class="text-left text-xs text-slate-400 uppercase tracking-premium border-b border-white/5"><th class="py-2 px-5">Mês</th><th class="py-2 px-2 text-right">KM</th><th class="py-2 px-2 text-right">Litros</th><th class="py-2 px-2 text-right">Combustível</th><th class="py-2 px-2 text-right">Pedágio</th><th class="py-2 px-2 text-right">Em conta</th><th class="py-2 px-5 text-right">Ações</th></tr></thead>
+        <tbody>${entries.map(e=>html`<tr key=${e.id} class="border-b border-white/5">
+          <td class="py-2 px-5 font-medium text-white">${e.mes} / ${e.ano}</td><td class="py-2 px-2 text-right num-anim text-slate-300">${e.km??'—'}</td><td class="py-2 px-2 text-right num-anim text-slate-300">${e.litros??'—'}</td>
+          <td class="py-2 px-2 text-right num-anim text-slate-300">${fmtBRL(e.valorCombustivel)}</td><td class="py-2 px-2 text-right num-anim text-slate-300">${fmtBRL(e.valorPedagio)}</td><td class="py-2 px-2 text-right num-anim font-medium text-white">${fmtBRL(e.valorEmConta)}</td>
+          <td class="py-2 px-5 text-right whitespace-nowrap"><button onClick=${()=>openEdit(e)} class="text-slate-400 hover:text-white px-1">✏️</button><button onClick=${()=>remove(e)} class="text-slate-400 hover:text-coral-500 px-1">🗑️</button></td>
+        </tr>`)}</tbody>
+      </table></div>`}
+    <//>
+    <${Modal} open=${modal} onClose=${()=>setModal(false)} title=${editing?'Editar':'Novo registro'}>
+      <form onSubmit=${save} class="space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-3"><${Field} label="Mês"><select value=${form.mes} onChange=${ev=>setForm({...form,mes:ev.target.value})} class=${selectCls}>${MONTHS.map(m=>html`<option key=${m}>${m}</option>`)}</select><//><${Field} label="Ano"><input type="number" value=${form.ano} onChange=${ev=>setForm({...form,ano:ev.target.value})} class=${inputCls}/><//></div>
+        <div class="grid grid-cols-2 gap-3"><${Field} label="KM"><input type="number" step="0.01" value=${form.km} onChange=${ev=>setForm({...form,km:ev.target.value})} class=${inputCls}/><//><${Field} label="Litros"><input type="number" step="0.01" value=${form.litros} onChange=${ev=>setForm({...form,litros:ev.target.value})} class=${inputCls}/><//></div>
+        <div class="grid grid-cols-2 gap-3"><${Field} label="R$ Combustível"><input type="number" step="0.01" value=${form.valorCombustivel} onChange=${ev=>setForm({...form,valorCombustivel:ev.target.value})} class=${inputCls}/><//><${Field} label="R$ Pedágio"><input type="number" step="0.01" value=${form.valorPedagio} onChange=${ev=>setForm({...form,valorPedagio:ev.target.value})} class=${inputCls}/><//></div>
+        <${Field} label="R$ Recebido"><input type="number" step="0.01" value=${form.valorEmConta} onChange=${ev=>setForm({...form,valorEmConta:ev.target.value})} class=${inputCls}/><//>
+        <${Field} label="Observação"><input value=${form.observacao} onChange=${ev=>setForm({...form,observacao:ev.target.value})} class=${inputCls}/><//>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onClick=${()=>setModal(false)} class="px-4 py-2 rounded-lg text-slate-300 hover:bg-white/5">Cancelar</button><button type="submit" class="btn-neon gradient-cb text-white font-bold px-5 py-2 rounded-lg">Salvar</button></div>
+      </form>
+    <//>
+  <//>`
+}
+
+// ---- Planejamento ----
+function Reforma() {
+  const { user } = useAuth()
+  const [items, setItems] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [modal, setModal] = useState(false)
+  const [editing, setEditing] = useState(null)
+  const [filter, setFilter] = useState('TODOS')
+  const empty = { local:'', objetivo:'', valor:'', prioridade:'MÉDIA' }
+  const [form, setForm] = useState(empty)
+  useEffect(()=>{ if(!user) return; setLoading(true); listDocs(user.uid,'reforma').then(setItems).finally(()=>setLoading(false)) }, [user])
+  const stats = useMemo(()=>{ const total=items.reduce((s,i)=>s+(Number(i.valor)||0),0); const feito=items.filter(i=>i.concluido).reduce((s,i)=>s+(Number(i.valor)||0),0); return {total,feito,restante:total-feito,qtde:items.length} }, [items])
+  const grouped = useMemo(()=>{ const data=filter==='TODOS'?items:items.filter(i=>filter==='FEITO'?i.concluido:!i.concluido); const g={}; for(const it of data){const k=it.local||'Outros'; g[k]=g[k]||[]; g[k].push(it)} return g }, [items, filter])
+  const openNew = () => { setEditing(null); setForm(empty); setModal(true) }
+  const openEdit = (i) => { setEditing(i); setForm({local:i.local||'',objetivo:i.objetivo||'',valor:i.valor??'',prioridade:i.prioridade||'MÉDIA'}); setModal(true) }
+  const save = async (ev) => { ev.preventDefault(); const p={local:form.local.trim(),objetivo:form.objetivo.trim(),valor:form.valor===''?null:Number(form.valor),prioridade:form.prioridade,concluido:editing?.concluido||false}; if(editing){await updateDocFn(user.uid,'reforma',editing.id,p); setItems(items.map(x=>x.id===editing.id?{...x,...p}:x))} else {const r=await createDocFn(user.uid,'reforma',p); setItems([...items,{id:r.id,...p}])} setModal(false) }
+  const toggle = async (i) => { const v=!i.concluido; await updateDocFn(user.uid,'reforma',i.id,{concluido:v}); setItems(items.map(x=>x.id===i.id?{...x,concluido:v}:x)) }
+  const remove = async (i) => { if(!confirm(`Excluir "${i.objetivo}"?`)) return; await deleteDocFn(user.uid,'reforma',i.id); setItems(items.filter(x=>x.id!==i.id)) }
+  return html`<${React.Fragment}>
+    <div class="flex items-center justify-between gap-3 mb-5"><h1 class="text-2xl md:text-3xl font-display font-extrabold text-slate-800 dark:text-white tracking-tight">Planejamento</h1><button onClick=${openNew} class="btn-neon gradient-cb text-white text-sm font-bold px-4 py-1.5 rounded-lg">+ Novo</button></div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5"><${StatCard} label="Orçamento total" value=${fmtBRL(stats.total)} hint=${`${stats.qtde} itens`} accent="cyan"/><${StatCard} label="Já feito" value=${fmtBRL(stats.feito)} accent="green"/><${StatCard} label="Restante" value=${fmtBRL(stats.restante)} accent="coral"/><${StatCard} label="Progresso" value=${`${stats.total?Math.round(stats.feito/stats.total*100):0}%`} accent="purple"/></div>
+    <${Card} title="Itens" action=${html`<div class="flex bg-white/5 rounded-lg p-0.5 text-xs">${['TODOS','PENDENTE','FEITO'].map(f=>html`<button key=${f} onClick=${()=>setFilter(f)} class=${`px-2.5 py-1 rounded smooth ${filter===f?'gradient-cb text-white font-semibold':'text-slate-400 hover:text-white'}`}>${f}</button>`)}</div>`}>
+      ${loading?html`<div class="text-slate-400 text-sm py-10 text-center">Carregando…</div>`:Object.keys(grouped).length===0?html`<div class="text-slate-400 text-sm py-10 text-center">Nada.</div>`:html`<div class="space-y-5 -my-2">${Object.entries(grouped).map(([local,list])=>html`<div key=${local}>
+        <h4 class="text-xs uppercase tracking-premium text-slate-400 font-semibold mb-2">${local}</h4>
+        <ul class="divide-y divide-white/5 border border-white/5 rounded-lg">
+          ${list.map(it=>html`<li key=${it.id} class="flex items-center gap-3 px-3 py-2 hover:bg-white/5 smooth">
+            <input type="checkbox" checked=${!!it.concluido} onChange=${()=>toggle(it)} class="w-5 h-5 rounded text-brand-400"/>
+            <div class="flex-1 min-w-0"><div class=${`text-sm ${it.concluido?'line-through text-slate-500':'text-white'}`}>${it.objetivo}</div><${PrioridadeBadge} p=${it.prioridade}/></div>
+            <div class="text-sm font-medium text-white num-anim">${fmtBRL(it.valor)}</div>
+            <button onClick=${()=>openEdit(it)} class="text-slate-400 hover:text-white px-1">✏️</button>
+            <button onClick=${()=>remove(it)} class="text-slate-400 hover:text-coral-500 px-1">🗑️</button>
+          </li>`)}
+        </ul>
+      </div>`)}</div>`}
+    <//>
+    <${Modal} open=${modal} onClose=${()=>setModal(false)} title=${editing?'Editar item':'Novo item'}>
+      <form onSubmit=${save} class="space-y-3 text-sm">
+        <${Field} label="Local"><input required value=${form.local} onChange=${ev=>setForm({...form,local:ev.target.value})} class=${inputCls} placeholder="Garagem, Cozinha…"/><//>
+        <${Field} label="Objetivo"><input required value=${form.objetivo} onChange=${ev=>setForm({...form,objetivo:ev.target.value})} class=${inputCls} placeholder="Pintura, Telhas…"/><//>
+        <div class="grid grid-cols-2 gap-3"><${Field} label="Valor (R$)"><input type="number" step="0.01" value=${form.valor} onChange=${ev=>setForm({...form,valor:ev.target.value})} class=${inputCls}/><//><${Field} label="Prioridade"><select value=${form.prioridade} onChange=${ev=>setForm({...form,prioridade:ev.target.value})} class=${selectCls}>${['ALTA','MÉDIA','BAIXA'].map(p=>html`<option key=${p}>${p}</option>`)}</select><//></div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onClick=${()=>setModal(false)} class="px-4 py-2 rounded-lg text-slate-300 hover:bg-white/5">Cancelar</button><button type="submit" class="btn-neon gradient-cb text-white font-bold px-5 py-2 rounded-lg">Salvar</button></div>
+      </form>
+    <//>
+  <//>`
+}
+
+// ---- Calendário Financeiro ----
+function Calendario() {
+  const { user } = useAuth()
+  const now = new Date()
+  const [ano, setAno] = useState(now.getFullYear())
+  const [mesIdx, setMesIdx] = useState(now.getMonth())
+  const [bills, setBills] = useState([])
+  const [receitas, setReceitas] = useState([])
+  const [goals, setGoals] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [diaSel, setDiaSel] = useState(null) // ISO yyyy-mm-dd
+  useEffect(() => {
+    if (!user) return
+    setLoading(true)
+    Promise.all([listDocs(user.uid,'bills',where('ano','==',ano)), listDocs(user.uid,'receitas',where('ano','==',ano)), listDocs(user.uid,'goals')])
+      .then(([b,r,g]) => { setBills(b); setReceitas(r); setGoals(g) }).finally(() => setLoading(false))
+    const h = () => setBills(b => [...b]) // trigger re-render on data changes
+    window.addEventListener('lunaris.data-changed', h)
+    return () => window.removeEventListener('lunaris.data-changed', h)
+  }, [user, ano])
+  // Build calendar grid for the selected month
+  const mes = MONTHS[mesIdx]
+  const firstDay = new Date(ano, mesIdx, 1)
+  const lastDay = new Date(ano, mesIdx+1, 0)
+  const startWeekday = firstDay.getDay() // 0=Sun
+  const daysInMonth = lastDay.getDate()
+  // Group events by day (yyyy-mm-dd)
+  const byDay = useMemo(() => {
+    const map = {}
+    const push = (iso, item) => { if(!iso) return; (map[iso] = map[iso] || []).push(item) }
+    for (const b of bills) {
+      if (b.vencimento) push(b.vencimento, { kind:'conta', data:b })
+    }
+    for (const r of receitas) {
+      if (r.data) push(r.data, { kind:'receita', data:r })
+    }
+    for (const g of goals) {
+      if (g.dataAlvo && !g.concluido) push(g.dataAlvo, { kind:'meta', data:g })
+    }
+    return map
+  }, [bills, receitas, goals])
+  // Stats do mês
+  const stats = useMemo(() => {
+    const mb = bills.filter(b => b.mes === mes)
+    const mr = receitas.filter(r => r.mes === mes)
+    return { contas: mb.length, receitas: mr.length, totalGastos: mb.reduce((s,b)=>s+(Number(b.valor)||0),0), totalReceitas: mr.reduce((s,r)=>s+(Number(r.valor)||0),0), atrasadas: mb.filter(isPastDue).length }
+  }, [bills, receitas, mes])
+  const todayISO_ = todayISO()
+  const cells = []
+  for (let i = 0; i < startWeekday; i++) cells.push({ empty: true, key:'e'+i })
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = `${ano}-${String(mesIdx+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`
+    cells.push({ day:d, iso, items: byDay[iso]||[], isToday: iso === todayISO_, key:'d'+d })
+  }
+  const prevMonth = () => { if (mesIdx === 0) { setMesIdx(11); setAno(a=>a-1) } else setMesIdx(m=>m-1) }
+  const nextMonth = () => { if (mesIdx === 11) { setMesIdx(0); setAno(a=>a+1) } else setMesIdx(m=>m+1) }
+  return html`<${React.Fragment}>
+    <div class="flex items-center justify-between gap-3 mb-5 flex-wrap">
+      <h1 class="text-2xl md:text-3xl font-display font-extrabold text-slate-800 dark:text-white tracking-tight">Calendário</h1>
+      <div class="flex items-center gap-2">
+        <button onClick=${prevMonth} class="p-2 rounded-lg hover:bg-white/5 text-slate-300 smooth"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="font-display font-bold text-lg text-white min-w-[150px] text-center">${mes.charAt(0)+mes.slice(1).toLowerCase()} ${ano}</div>
+        <button onClick=${nextMonth} class="p-2 rounded-lg hover:bg-white/5 text-slate-300 smooth"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+        <button onClick=${()=>{setMesIdx(now.getMonth()); setAno(now.getFullYear())}} class="ml-2 px-3 py-1.5 rounded-lg text-xs font-bold smooth border border-white/10 hover:bg-white/5 text-slate-300">Hoje</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+      <${StatCard} label=${`Contas ${mes}`} value=${stats.contas} hint=${fmtBRL(stats.totalGastos)} accent="coral"/>
+      <${StatCard} label=${`Receitas ${mes}`} value=${stats.receitas} hint=${fmtBRL(stats.totalReceitas)} accent="green"/>
+      <${StatCard} label="Atrasadas" value=${stats.atrasadas} accent="coral"/>
+      <${StatCard} label="Saldo" value=${fmtBRL(stats.totalReceitas-stats.totalGastos)} accent=${(stats.totalReceitas-stats.totalGastos)>=0?'green':'coral'}/>
+    </div>
+    <${Card}>
+      ${loading ? html`<div class="text-slate-400 text-sm py-10 text-center">Carregando…</div>` :
+        html`<div>
+          <div class="grid grid-cols-7 gap-1 mb-2">${['DOM','SEG','TER','QUA','QUI','SEX','SÁB'].map(d => html`<div key=${d} class="text-[10px] tracking-premium text-center text-slate-500 font-bold py-2">${d}</div>`)}</div>
+          <div class="grid grid-cols-7 gap-1">${cells.map(c => c.empty ? html`<div key=${c.key} class="aspect-square"/>` :
+            html`<button key=${c.key} onClick=${()=>setDiaSel(c.iso)} class=${`relative aspect-square rounded-lg border smooth hover:border-brand-400/40 p-1.5 flex flex-col items-stretch text-left ${c.isToday?'border-brand-400 bg-brand-400/10':'border-white/5 bg-white/5 hover:bg-white/10'}`}>
+              <div class=${`text-xs font-bold ${c.isToday?'text-brand-400':'text-slate-300'}`}>${c.day}</div>
+              <div class="flex-1 flex flex-col gap-0.5 mt-0.5 overflow-hidden">
+                ${c.items.slice(0,3).map((it,idx) => {
+                  if (it.kind==='conta') { const atrasada = isPastDue(it.data); const pago = it.data.status==='PAGO'; return html`<div key=${idx} class=${`text-[9px] truncate px-1 py-0.5 rounded ${pago?'bg-emerald-500/15 text-emerald-300':atrasada?'bg-coral-500/30 text-coral-200':'bg-coral-500/15 text-coral-300'}`} title=${`${it.data.conta} · ${fmtBRL(it.data.valor)}`}>● ${it.data.conta}</div>` }
+                  if (it.kind==='receita') return html`<div key=${idx} class="text-[9px] truncate px-1 py-0.5 rounded bg-emerald-500/15 text-emerald-300" title=${`${it.data.descricao} · ${fmtBRL(it.data.valor)}`}>+ ${it.data.descricao}</div>`
+                  return html`<div key=${idx} class="text-[9px] truncate px-1 py-0.5 rounded bg-purple-500/15 text-purple-300" title=${it.data.titulo}>🎯 ${it.data.titulo}</div>`
+                })}
+                ${c.items.length > 3 && html`<div class="text-[9px] text-slate-400">+${c.items.length-3} mais</div>`}
+              </div>
+            </button>`)}</div>
+          <div class="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 mt-4 flex-wrap">
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 bg-coral-500/30 rounded-sm"/> Vencimento</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 bg-emerald-500/30 rounded-sm"/> Receita</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 bg-purple-500/30 rounded-sm"/> Meta</span>
+          </div>
+        </div>`}
+    <//>
+    <${CalendarioDayModal} open=${!!diaSel} dia=${diaSel} items=${diaSel?byDay[diaSel]||[]:[]} onClose=${()=>setDiaSel(null)} user=${user}/>
+  <//>`
+}
+
+function CalendarioDayModal({ open, dia, items, onClose, user }) {
+  if (!open) return null
+  const titulo = dia ? new Date(dia+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}) : ''
+  const contas = items.filter(i => i.kind==='conta')
+  const receitas = items.filter(i => i.kind==='receita')
+  const metas = items.filter(i => i.kind==='meta')
+  const togglePago = async (bill) => { const v = bill.status==='PAGO'?'EM ABERTO':'PAGO'; await updateDocFn(user.uid,'bills',bill.id,{status:v}); refreshNotifications() }
+  return html`<${Modal} open=${open} onClose=${onClose} title="${titulo}" subtitle=${`${items.length} evento${items.length!==1?'s':''}`}>
+    ${items.length===0 ? html`<div class="text-center py-6 text-slate-400 text-sm">Nada agendado neste dia.</div>` : html`<div class="space-y-3">
+      ${contas.length>0 && html`<div><div class="text-[10px] tracking-premium text-coral-400 mb-2">CONTAS (${contas.length})</div>
+        <ul class="space-y-2">${contas.map(c=>html`<li key=${c.data.id} class="flex items-center gap-3 p-2.5 rounded-lg border border-white/10 bg-white/5">
+          <div class="flex-1 min-w-0"><div class="text-sm font-medium text-white">${c.data.conta}</div><div class="text-[10px] text-slate-400"><${StatusPill} status=${computedStatus(c.data)}/> · ${c.data.tipoGasto||'—'}</div></div>
+          <div class="text-right"><div class="text-sm font-bold text-coral-400 num-anim">${fmtBRL(c.data.valor)}</div>
+            <button onClick=${()=>togglePago(c.data)} class=${`mt-1 text-[10px] px-2 py-1 rounded-md smooth font-bold ${c.data.status==='PAGO'?'bg-amber-500/15 text-amber-300 border border-amber-500/30':'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30'}`}>${c.data.status==='PAGO'?'↩ Reabrir':'✓ Pagar'}</button>
+          </div>
+        </li>`)}</ul>
+      </div>`}
+      ${receitas.length>0 && html`<div><div class="text-[10px] tracking-premium text-emerald-400 mb-2">RECEITAS (${receitas.length})</div>
+        <ul class="space-y-2">${receitas.map(r=>html`<li key=${r.data.id} class="flex items-center gap-3 p-2.5 rounded-lg border border-emerald-500/20 bg-emerald-500/5">
+          <div class="flex-1 min-w-0"><div class="text-sm font-medium text-white">${r.data.descricao}</div><div class="text-[10px] text-slate-400">${r.data.origem||''}</div></div>
+          <div class="text-sm font-bold text-emerald-400 num-anim">+${fmtBRL(r.data.valor).replace('R$','').trim()}</div>
+        </li>`)}</ul>
+      </div>`}
+      ${metas.length>0 && html`<div><div class="text-[10px] tracking-premium text-purple-400 mb-2">METAS (${metas.length})</div>
+        <ul class="space-y-2">${metas.map(m=>html`<li key=${m.data.id} class="flex items-center gap-3 p-2.5 rounded-lg border border-purple-500/20 bg-purple-500/5">
+          <span class="text-xl">${m.data.icone||'🎯'}</span>
+          <div class="flex-1 min-w-0"><div class="text-sm font-medium text-white">${m.data.titulo}</div><div class="text-[10px] text-slate-400">Data alvo · <${PrioridadeBadge} p=${m.data.prioridade}/></div></div>
+          ${m.data.valor && html`<div class="text-sm font-bold text-purple-400 num-anim">${fmtBRL(m.data.valor)}</div>`}
+        </li>`)}</ul>
+      </div>`}
+    </div>`}
+  <//>`
+}
+
+// ---- Simulador Financeiro ----
+const SIM_PRESETS = [
+  { label:'Poupança', taxa:0.5, hint:'~0,5% a.m.' },
+  { label:'CDB 100% CDI', taxa:0.9, hint:'~0,9% a.m.' },
+  { label:'Tesouro Selic', taxa:0.85, hint:'~0,85% a.m.' },
+  { label:'LCI/LCA', taxa:0.7, hint:'~0,7% a.m. isento IR' },
+  { label:'Ações (B3)', taxa:1.2, hint:'média histórica' },
+  { label:'Personalizado', taxa:null }
+]
+function Simulador() {
+  const { user } = useAuth()
+  const [aporteMensal, setAporteMensal] = useState(500)
+  const [anos, setAnos] = useState(5)
+  const [taxa, setTaxa] = useState(0.9) // % ao mês
+  const [aporteInicial, setAporteInicial] = useState(0)
+  const [presetIdx, setPresetIdx] = useState(1)
+  const [goals, setGoals] = useState([])
+  useEffect(() => { if (!user) return; listDocs(user.uid,'goals').then(setGoals) }, [user])
+  // Cálculo de juros compostos com aportes mensais
+  const proj = useMemo(() => {
+    const meses = anos * 12
+    const i = taxa / 100
+    let saldo = aporteInicial
+    const dados = [{ mes:0, ano:0, saldo:aporteInicial, aplicado:aporteInicial, juros:0 }]
+    for (let m = 1; m <= meses; m++) {
+      saldo = saldo * (1 + i) + aporteMensal
+      if (m % 12 === 0) {
+        const aplicado = aporteInicial + aporteMensal * m
+        dados.push({ mes:m, ano:m/12, saldo, aplicado, juros: saldo - aplicado })
+      }
+    }
+    const aplicadoTotal = aporteInicial + aporteMensal * meses
+    return { dados, saldoFinal: saldo, aplicadoTotal, jurosTotal: saldo - aplicadoTotal }
+  }, [aporteInicial, aporteMensal, anos, taxa])
+  const onPreset = (idx) => { setPresetIdx(idx); if (SIM_PRESETS[idx].taxa) setTaxa(SIM_PRESETS[idx].taxa) }
+  const carregarMeta = (g) => { if (!g.valor) return; const meta = Number(g.valor); const meses = anos*12; const i = taxa/100; if (i === 0) { setAporteMensal(Math.ceil(meta/meses)); return } const aporteNeed = (meta - aporteInicial * Math.pow(1+i, meses)) / (((Math.pow(1+i,meses) - 1) / i)); setAporteMensal(Math.max(0, Math.ceil(aporteNeed))) }
+  const maxSaldo = Math.max(1, ...proj.dados.map(d => d.saldo))
+  return html`<${React.Fragment}>
+    <div class="flex items-center justify-between gap-3 mb-5">
+      <h1 class="text-2xl md:text-3xl font-display font-extrabold text-slate-800 dark:text-white tracking-tight">Simulador</h1>
+      <div class="text-xs text-slate-400">Juros compostos</div>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <${Card} title="Configurar simulação">
+        <div class="space-y-4">
+          <div>
+            <div class="text-[10px] tracking-premium text-slate-400 mb-2">PRESET DE INVESTIMENTO</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">${SIM_PRESETS.map((p,i)=>html`<button key=${i} onClick=${()=>onPreset(i)} class=${`px-2.5 py-1.5 rounded-lg text-xs smooth ${presetIdx===i?'gradient-cb text-white font-bold':'border border-white/10 text-slate-300 hover:bg-white/5'}`}>${p.label}</button>`)}</div>
+            ${SIM_PRESETS[presetIdx]?.hint && html`<div class="text-[10px] text-slate-400 mt-1.5">${SIM_PRESETS[presetIdx].hint}</div>`}
+          </div>
+          <${Field} label=${`Aporte mensal: ${fmtBRL(aporteMensal)}`}>
+            <input type="range" min="50" max="10000" step="50" value=${aporteMensal} onChange=${ev=>setAporteMensal(Number(ev.target.value))} class="w-full"/>
+            <input type="number" value=${aporteMensal} onChange=${ev=>setAporteMensal(Number(ev.target.value)||0)} class=${inputCls + ' mt-1.5'}/>
+          <//>
+          <${Field} label=${`Aporte inicial: ${fmtBRL(aporteInicial)}`}>
+            <input type="range" min="0" max="100000" step="500" value=${aporteInicial} onChange=${ev=>setAporteInicial(Number(ev.target.value))} class="w-full"/>
+          <//>
+          <${Field} label=${`Período: ${anos} ano${anos>1?'s':''}`}>
+            <input type="range" min="1" max="30" step="1" value=${anos} onChange=${ev=>setAnos(Number(ev.target.value))} class="w-full"/>
+          <//>
+          <${Field} label=${`Taxa: ${taxa.toFixed(2)}% ao mês (${((Math.pow(1+taxa/100,12)-1)*100).toFixed(2)}% a.a.)`}>
+            <input type="range" min="0" max="3" step="0.05" value=${taxa} onChange=${ev=>{setTaxa(Number(ev.target.value)); setPresetIdx(SIM_PRESETS.length-1)}} class="w-full"/>
+          <//>
+          ${goals.filter(g=>!g.concluido && g.valor).length>0 && html`<div class="pt-2 border-t border-white/5">
+            <div class="text-[10px] tracking-premium text-purple-400 mb-2">CALCULAR APORTE PARA UMA META SUA</div>
+            <div class="flex flex-wrap gap-1.5">${goals.filter(g=>!g.concluido && g.valor).slice(0,4).map(g=>html`<button key=${g.id} onClick=${()=>carregarMeta(g)} class="text-xs px-2.5 py-1 rounded-md border border-purple-500/30 bg-purple-500/10 text-purple-300 hover:bg-purple-500/20 smooth">${g.icone||'🎯'} ${g.titulo} (${fmtBRL(g.valor)})</button>`)}</div>
+          </div>`}
+        </div>
+      <//>
+      <div class="space-y-4">
+        <div class="grid grid-cols-3 gap-3">
+          <${StatCard} label="Investido" value=${fmtBRL(proj.aplicadoTotal)} accent="slate"/>
+          <${StatCard} label="Juros" value=${fmtBRL(proj.jurosTotal)} hint=${`${proj.aplicadoTotal>0?((proj.jurosTotal/proj.aplicadoTotal)*100).toFixed(0):'0'}%`} accent="green"/>
+          <${StatCard} label="Total final" value=${fmtBRL(proj.saldoFinal)} accent="cyan"/>
+        </div>
+        <${Card} title=${`Projeção em ${anos} ano${anos>1?'s':''}`}>
+          <div class="space-y-2 max-h-[300px] overflow-y-auto scrollbar-thin">
+            ${proj.dados.slice(1).map(d => { const pct = (d.saldo/maxSaldo)*100; const pctAplic = (d.aplicado/maxSaldo)*100; return html`<div key=${d.ano} class="text-xs">
+              <div class="flex items-center justify-between mb-1"><span class="text-slate-400">Ano ${d.ano}</span><span class="font-bold text-white num-anim">${fmtBRL(d.saldo)}</span></div>
+              <div class="h-2 bg-white/5 rounded-full overflow-hidden flex"><div class="bg-slate-500/40 h-full" style=${{width:`${pctAplic}%`}}/><div class="bg-emerald-400 h-full" style=${{width:`${pct-pctAplic}%`,boxShadow:'0 0 8px #34d399'}}/></div>
+              <div class="text-[10px] text-slate-500 mt-0.5">Investido ${fmtBRL(d.aplicado)} · Juros ${fmtBRL(d.juros)}</div>
+            </div>` })}
+          </div>
+        <//>
+      </div>
+    </div>
+  <//>`
+}
+
+// ---- Notifications ----
+function useNotifications(user) {
+  const [items, setItems] = useState([])
+  const [permission, setPermission] = useState(typeof Notification!=='undefined' ? Notification.permission : 'default')
+  useEffect(() => {
+    if (!user) return
+    let cancel = false
+    const check = async () => {
+      const ano = new Date().getFullYear()
+      const all = await listDocs(user.uid, 'bills', where('ano','==',ano))
+      if (cancel) return
+      const today = new Date(new Date().toDateString())
+      const alerts = []
+      for (const b of all) {
+        if (b.status === 'PAGO' || !b.vencimento) continue
+        const dt = new Date(b.vencimento); if (Number.isNaN(dt.getTime())) continue
+        const days = Math.round((dt - today)/(1000*60*60*24))
+        if (days < 0) alerts.push({ id:b.id, type:'atraso', msg:`${b.conta} venceu há ${-days} dia${-days>1?'s':''}`, valor:b.valor, severity:'high' })
+        else if (days === 0) alerts.push({ id:b.id, type:'hoje', msg:`${b.conta} vence HOJE`, valor:b.valor, severity:'high' })
+        else if (days === 1) alerts.push({ id:b.id, type:'amanha', msg:`${b.conta} vence amanhã`, valor:b.valor, severity:'mid' })
+      }
+      setItems(alerts)
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        const fired = JSON.parse(sessionStorage.getItem('lunaris.notif')||'{}')
+        for (const a of alerts) { if (fired[a.id]) continue; try { new Notification('Lunaris — '+(a.type==='atraso'?'Conta atrasada':'Conta a vencer'), { body: a.msg + (a.valor?` · ${fmtBRL(a.valor)}`:'') }) } catch {}; fired[a.id]=true }
+        sessionStorage.setItem('lunaris.notif', JSON.stringify(fired))
+      }
+    }
+    check()
+    const i = setInterval(check, 60*60*1000)
+    const onRefresh = () => check()
+    window.addEventListener('lunaris.refresh-notif', onRefresh)
+    return () => { cancel = true; clearInterval(i); window.removeEventListener('lunaris.refresh-notif', onRefresh) }
+  }, [user])
+  const askPermission = async () => { if (typeof Notification === 'undefined') return; const p = await Notification.requestPermission(); setPermission(p) }
+  return { items, permission, askPermission }
+}
+const refreshNotifications = () => { try { window.dispatchEvent(new CustomEvent('lunaris.refresh-notif')); window.dispatchEvent(new CustomEvent('lunaris.data-changed')) } catch {} }
+function NotificationsButton({ items, permission, askPermission }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+  useEffect(() => { const f = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false) }; document.addEventListener('mousedown', f); return () => document.removeEventListener('mousedown', f) }, [])
+  return html`<div class="relative" ref=${ref}>
+    <button onClick=${()=>setOpen(!open)} class="relative p-2 rounded-lg hover:bg-white/5 text-slate-300 smooth" aria-label="Notificações">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      ${items.length > 0 && html`<span class="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-coral-500 text-white text-[10px] font-bold flex items-center justify-center animate-pulse">${items.length}</span>`}
+    </button>
+    ${open && html`<div class="absolute right-0 mt-2 w-80 rounded-xl p-3 animate-slide-up border border-white/15 shadow-2xl" style=${{background:'#1E2333',boxShadow:'0 20px 50px -10px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,240,255,0.15)',zIndex:9999}}>
+      <div class="flex items-center justify-between mb-2"><div class="text-xs font-display tracking-premium text-white">NOTIFICAÇÕES</div>${permission!=='granted' && html`<button onClick=${askPermission} class="text-[10px] text-brand-400 hover:text-brand-300">Permitir browser</button>`}</div>
+      ${items.length===0 ? html`<div class="text-xs text-slate-400 py-6 text-center">✓ Tudo em dia! Sem alertas.</div>` : html`<ul class="space-y-1.5 max-h-72 overflow-y-auto scrollbar-thin">${items.map(n=>html`<li key=${n.id} class=${`p-2.5 rounded-lg text-xs ${n.severity==='high'?'bg-coral-500/15 border border-coral-500/40 text-coral-300':'bg-amber-500/15 border border-amber-500/40 text-amber-300'}`}><div class="font-medium">${n.msg}</div>${n.valor && html`<div class="text-[10px] opacity-80 mt-0.5">${fmtBRL(n.valor)}</div>`}</li>`)}</ul>`}
+    </div>`}
+  </div>`
+}
+
+// ---- Assistant ----
+function AssistantButton({ open, onClick }) {
+  return html`<button onClick=${onClick} class=${`fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full flex items-center justify-center text-white font-bold shadow-2xl smooth hover-lift animate-pulse-soft gradient-full ${open?'scale-90':''}`} aria-label="Abrir Assistente">
+    ${open ? html`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>` : html`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`}
+  </button>`
+}
+function Assistant({ open, onClose, user, onAction }) {
+  const [messages, setMessages] = useState([{ role:'assistant', text:'Oi! Eu sou o Lunaris Assistant 🤖\nPosso te ajudar a cadastrar coisas pelo chat. Exemplos:\n• "criar conta luz 150 em janeiro"\n• "nova receita salário 5000"\n• "pagar vivo"\n• "saldo do ano"\n• "ir para metas"' }])
+  const [input, setInput] = useState('')
+  const [busy, setBusy] = useState(false)
+  const boxRef = useRef(null)
+  useEffect(() => { if (boxRef.current) boxRef.current.scrollTop = boxRef.current.scrollHeight }, [messages, open])
+  const reply = (text) => setMessages(m => [...m, { role:'assistant', text }])
+  const handle = async (text) => {
+    setMessages(m => [...m, { role:'user', text }])
+    setBusy(true)
+    try {
+      const lower = text.toLowerCase().trim()
+      if (/^(ajuda|help|comandos)\b/.test(lower)) { reply('Comandos:\n• "criar conta NOME VALOR em MÊS"\n• "nova receita NOME VALOR em MÊS"\n• "pagar NOME"\n• "saldo do ano" / "este mês"\n• "ir para ABA"'); return }
+      const navMatch = lower.match(/^(?:ir (?:para|pra)|abrir|ver) (painel|dashboard|calend[aá]rio|ativos|contas|metas|renda extra|uber|planejamento|reforma|simulador)/)
+      if (navMatch) { const map={painel:'dashboard',dashboard:'dashboard',calendario:'calendario','calendário':'calendario',ativos:'ativos',contas:'contas',metas:'metas','renda extra':'uber',uber:'uber',planejamento:'reforma',reforma:'reforma',simulador:'simulador'}; const dest=map[navMatch[1]]; if (dest) { onAction({type:'navigate',tab:dest}); reply(`Indo para ${navMatch[1]}.`); return } }
+      if (/saldo|resumo|total|este m[eê]s|ano/.test(lower)) {
+        const ano = new Date().getFullYear()
+        const [bills, receitas] = await Promise.all([listDocs(user.uid,'bills',where('ano','==',ano)), listDocs(user.uid,'receitas',where('ano','==',ano))])
+        const g = bills.reduce((s,b)=>s+(Number(b.valor)||0),0); const r = receitas.reduce((s,x)=>s+(Number(x.valor)||0),0); const mes = MONTHS[new Date().getMonth()]
+        if (/m[eê]s/.test(lower)) { const mb=bills.filter(b=>b.mes===mes), mr=receitas.filter(x=>x.mes===mes); const mg=mb.reduce((s,b)=>s+(Number(b.valor)||0),0), mrv=mr.reduce((s,x)=>s+(Number(x.valor)||0),0); reply(`Este mês (${mes}):\n💰 Receitas: ${fmtBRL(mrv)}\n💸 Gastos: ${fmtBRL(mg)}\n📊 Saldo: ${fmtBRL(mrv-mg)}`) }
+        else { reply(`Ano ${ano}:\n💰 Receitas: ${fmtBRL(r)} (${receitas.length})\n💸 Gastos: ${fmtBRL(g)} (${bills.length})\n📊 Saldo: ${fmtBRL(r-g)}`) }
+        return
+      }
+      const contaMatch = text.match(/criar\s+conta\s+(.+?)\s+(\d+(?:[.,]\d+)?)\s*(?:em\s+(\w+))?/i)
+      if (contaMatch) { const nome=contaMatch[1].trim(); const valor=Number(contaMatch[2].replace(',','.')); const mesStr=(contaMatch[3]||MONTHS[new Date().getMonth()]).toUpperCase(); const mes=MONTHS.find(m=>m.startsWith(mesStr.slice(0,3)))||MONTHS[new Date().getMonth()]; const p={conta:nome,valor,vencimento:null,formaPagamento:'OUTRO',status:'EM ABERTO',tipoGasto:'ESSENCIAL',mes,ano:new Date().getFullYear()}; await createDocFn(user.uid,'bills',p); reply(`✓ Conta criada: "${nome}" · ${fmtBRL(valor)} · ${mes}`); refreshNotifications(); onAction({type:'refresh'}); return }
+      const recMatch = text.match(/(?:nova\s+receita|criar\s+receita)\s+(.+?)\s+(\d+(?:[.,]\d+)?)\s*(?:em\s+(\w+))?/i)
+      if (recMatch) { const desc=recMatch[1].trim(); const valor=Number(recMatch[2].replace(',','.')); const mesStr=(recMatch[3]||MONTHS[new Date().getMonth()]).toUpperCase(); const mes=MONTHS.find(m=>m.startsWith(mesStr.slice(0,3)))||MONTHS[new Date().getMonth()]; const p={descricao:desc,valor,mes,ano:new Date().getFullYear(),origem:'OUTRO',data:null}; await createDocFn(user.uid,'receitas',p); reply(`✓ Receita criada: "${desc}" · ${fmtBRL(valor)} · ${mes}`); refreshNotifications(); onAction({type:'refresh'}); return }
+      const payMatch = text.match(/(?:pagar|marcar\s+pago|paguei)\s+(.+)/i)
+      if (payMatch) { const termo=payMatch[1].trim().toLowerCase(); const ano=new Date().getFullYear(); const bills=await listDocs(user.uid,'bills',where('ano','==',ano)); const found=bills.find(b=>(b.conta||'').toLowerCase().includes(termo)&&b.status!=='PAGO'); if(!found){reply(`❌ Não achei conta em aberto com "${termo}".`); return} await updateDocFn(user.uid,'bills',found.id,{status:'PAGO'}); reply(`✓ "${found.conta}" marcado como PAGO.`); refreshNotifications(); onAction({type:'refresh'}); return }
+      reply('🤔 Não entendi. Digite "ajuda" para ver os comandos.')
+    } catch (e) { reply('Erro: ' + (e.message || 'falha')) } finally { setBusy(false) }
+  }
+  const submit = (ev) => { ev.preventDefault(); if (!input.trim()||busy) return; const t=input.trim(); setInput(''); handle(t) }
+  if (!open) return null
+  return html`<div class="fixed bottom-24 right-6 z-40 w-[360px] max-w-[calc(100vw-3rem)] h-[480px] max-h-[70vh] glass-strong rounded-2xl flex flex-col overflow-hidden animate-slide-up">
+    <div class="px-4 py-3 border-b border-white/10 flex items-center gap-2">
+      <div class="w-8 h-8 rounded-full flex items-center justify-center gradient-cb"><span class="font-display font-bold text-xs text-white">L</span></div>
+      <div class="flex-1"><div class="font-display font-bold text-sm text-white">Lunaris Assistant</div><div class="text-[10px] text-emerald-400 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"/>online</div></div>
+      <button onClick=${onClose} class="text-slate-400 hover:text-white p-1" aria-label="Fechar">✕</button>
+    </div>
+    <div ref=${boxRef} class="flex-1 overflow-y-auto scrollbar-thin p-3 space-y-2">${messages.map((m,i)=>html`<div key=${i} class=${`flex ${m.role==='user'?'justify-end':'justify-start'}`}><div class=${`max-w-[85%] rounded-2xl px-3 py-2 text-sm whitespace-pre-line ${m.role==='user'?'gradient-cb text-white':'bg-white/5 border border-white/10 text-slate-100'}`}>${m.text}</div></div>`)}${busy && html`<div class="flex justify-start"><div class="bg-white/5 border border-white/10 rounded-2xl px-3 py-2 text-sm text-slate-300"><span class="inline-flex gap-1"><span class="w-1.5 h-1.5 rounded-full bg-brand-400 animate-bounce"/><span class="w-1.5 h-1.5 rounded-full bg-brand-400 animate-bounce" style=${{animationDelay:'150ms'}}/><span class="w-1.5 h-1.5 rounded-full bg-brand-400 animate-bounce" style=${{animationDelay:'300ms'}}/></span></div></div>`}</div>
+    <form onSubmit=${submit} class="p-3 border-t border-white/10 flex gap-2">
+      <input value=${input} onChange=${ev=>setInput(ev.target.value)} placeholder="Pergunte ou peça algo…" class="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-brand-400/60 smooth"/>
+      <button type="submit" disabled=${busy||!input.trim()} class="btn-neon px-4 py-2 rounded-lg gradient-cb text-white font-bold disabled:opacity-50">→</button>
+    </form>
+  </div>`
+}
+
+// ---- Drawer ----
+function Drawer({ open, onClose, tab, setTab, theme, setTheme, user, logout, onShowTutorial }) {
+  const items = [['dashboard','Painel Financeiro',Icon.home],['calendario','Calendário',Icon.calendar],['ativos','Ativos',Icon.wallet],['contas','Contas',Icon.receipt],['metas','Metas',Icon.target],['uber','Renda Extra',Icon.trending],['reforma','Planejamento',Icon.layers],['simulador','Simulador',Icon.calculator]]
+  return html`<${React.Fragment}>
+    <div class=${`drawer-bg fixed inset-0 z-40 bg-black/80 backdrop-blur-md ${open?'opacity-100':'opacity-0 pointer-events-none'}`} onClick=${onClose} />
+    <aside class=${`drawer-pane fixed top-0 left-0 z-50 h-full w-72 border-r border-white/10 text-slate-100 flex flex-col ${open?'translate-x-0':'-translate-x-full'}`} style=${{background:'linear-gradient(180deg,#1a1f3a 0%,#0b0f1a 100%)'}}>
+      <div class="absolute -top-20 -left-10 w-48 h-48 rounded-full blur-3xl opacity-30 pointer-events-none" style=${{background:'#00F0FF'}}></div>
+      <div class="relative px-5 py-4 flex items-center gap-3 border-b border-white/10">
+        <${Logo} size=${44}/>
+        <div class="leading-tight flex-1 min-w-0"><div class="font-display font-extrabold tracking-hero text-base gradient-text">LUNARIS</div><div class="text-[10px] text-brand-400 tracking-premium">FINANCE CONTROL</div></div>
+        <button onClick=${onClose} class="text-slate-400 hover:text-white p-1 smooth" aria-label="Fechar menu">✕</button>
+      </div>
+      <nav class="relative p-3 space-y-1 flex-1 overflow-y-auto scrollbar-thin">
+        ${items.map(([k,l,icon]) => html`<button key=${k} onClick=${()=>{setTab(k); onClose()}} class=${`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl smooth text-sm relative overflow-hidden ${tab===k?'gradient-cb text-white border border-brand-400/40':'text-slate-300 hover:bg-white/5 border border-transparent'}`}>
+          <span class=${tab===k?'text-white':'text-brand-400'}>${icon(20)}</span><span class="font-medium">${l}</span>
+          ${tab===k && html`<span class="absolute right-2 w-1.5 h-1.5 rounded-full bg-white animate-pulse"/>`}
+        </button>`)}
+      </nav>
+      <div class="relative p-3 border-t border-white/10 space-y-2">
+        <button onClick=${()=>setTheme(theme==='dark'?'light':'dark')} class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-slate-300 hover:bg-white/5 smooth"><span class="text-brand-400">${theme==='dark'?Icon.sun(18):Icon.moon(18)}</span><span>${theme==='dark'?'Modo claro':'Modo escuro'}</span></button>
+        ${onShowTutorial && html`<button onClick=${()=>{onShowTutorial(); onClose()}} class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-slate-300 hover:bg-white/5 smooth"><span class="text-brand-400 text-base">🎓</span><span>Ver tutorial</span></button>`}
+        <div class="flex items-center gap-2 px-3 py-2 rounded-xl glass">
+          ${user?.photoURL ? html`<img src=${user.photoURL} alt="" class="w-8 h-8 rounded-full"/>` : html`<div class="w-8 h-8 rounded-full gradient-cb text-white flex items-center justify-center font-bold">${(user?.displayName||user?.email||'?')[0].toUpperCase()}</div>`}
+          <div class="flex-1 min-w-0"><div class="text-xs font-medium truncate text-slate-100">${user?.displayName||user?.email}</div><div class="text-[10px] text-slate-400 truncate">${user?.email}</div></div>
+          <button onClick=${logout} class="text-slate-400 hover:text-coral-500 p-1.5 smooth" title="Sair" aria-label="Sair"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
+        </div>
+      </div>
+    </aside>
+  <//>`
+}
+
+const TUTORIAL_STEPS = [
+  { icon: '🌙', title: 'Bem-vindo ao Lunaris!', text: 'Seu painel financeiro inteligente.\nVamos lá?', cta: 'Começar tour' },
+  { icon: '📊', title: 'Painel Financeiro', text: 'Veja tudo numa tela: saldo do dia, do mês, gráficos e categorias.\nClique em qualquer card para detalhes.', cta: 'Próximo' },
+  { icon: '📅', title: 'Calendário', text: 'Visualize seus vencimentos, receitas e metas mês a mês estilo agenda.', cta: 'Próximo' },
+  { icon: '💸', title: 'Contas mensais', text: 'Cadastre contas com recorrência ou parcelas de cartão. Atrasadas viram ATRASADO sozinhas.', cta: 'Próximo' },
+  { icon: '💰', title: 'Ativos', text: 'Receitas, saldos bancários, investimentos e bens. Tudo entra no Patrimônio Total.', cta: 'Próximo' },
+  { icon: '🎯', title: 'Metas', text: 'Objetivos com progresso visual. Defina valor alvo e atual.', cta: 'Próximo' },
+  { icon: '🧮', title: 'Simulador', text: 'Calcule quanto investir para atingir suas metas com juros compostos.', cta: 'Próximo' },
+  { icon: '🤖', title: 'Assistente IA', text: 'Botão flutuante. Comandos: "criar conta luz 150", "pagar vivo", "saldo do ano".', cta: 'Próximo' },
+  { icon: '✨', title: 'Pronto!', text: 'Comece cadastrando uma conta. Dúvida? Use o Assistente.', cta: 'Começar a usar' }
+]
+function Tutorial({ user, onClose }) {
+  const [step, setStep] = useState(0)
+  const cur = TUTORIAL_STEPS[step]
+  const finish = (ev) => { try { ev?.stopPropagation?.() } catch {}; try { if (user?.uid) localStorage.setItem('lunaris.tutorial.' + user.uid, '1') } catch {}; try { onClose() } catch {} }
+  const next = () => { if (step >= TUTORIAL_STEPS.length - 1) finish(); else setStep(step + 1) }
+  const prev = () => { if (step > 0) setStep(step - 1) }
+  useEffect(() => { document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = '' } }, [])
+  return html`<div class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in">
+    <div class="relative w-full max-w-lg rounded-2xl border border-white/15 animate-slide-up" style=${{background:'linear-gradient(180deg,#1a2148 0%,#131826 100%)',boxShadow:'0 30px 80px -10px rgba(0,0,0,0.7), 0 0 0 1px rgba(0,240,255,0.15)'}}>
+      <button onClick=${finish} class="absolute top-3 right-3 text-slate-400 hover:text-white p-2 text-sm z-10" title="Pular tutorial">Pular ✕</button>
+      <div class="relative p-8 text-center">
+        <div class="text-6xl mb-4 animate-float">${cur.icon}</div>
+        <h2 class="font-display text-2xl font-extrabold text-white mb-3">${cur.title}</h2>
+        <p class="text-slate-300 text-sm leading-relaxed whitespace-pre-line mb-6">${cur.text}</p>
+        <div class="flex items-center justify-center gap-1.5 mb-6">${TUTORIAL_STEPS.map((_,i) => html`<span key=${i} class=${`h-1.5 rounded-full smooth ${i===step?'w-6 gradient-cb':i<step?'w-1.5 bg-brand-400/60':'w-1.5 bg-white/15'}`}/>`)}</div>
+        <div class="flex items-center gap-3 justify-center">
+          ${step > 0 && html`<button onClick=${prev} class="px-5 py-2.5 rounded-lg text-slate-300 hover:bg-white/5 smooth text-sm font-medium">← Voltar</button>`}
+          <button onClick=${next} class="btn-neon gradient-cb px-6 py-2.5 rounded-lg text-white font-bold text-sm">${cur.cta}${step < TUTORIAL_STEPS.length - 1 ? ' →' : ' 🚀'}</button>
+        </div>
+        <div class="text-[10px] text-slate-500 mt-4">Passo ${step+1} de ${TUTORIAL_STEPS.length}</div>
+      </div>
+    </div>
+  </div>`
+}
+
+function AppShell() {
+  const { user, logout } = useAuth()
+  const [theme, setTheme] = useTheme()
+  const [tab, setTab] = useState('dashboard')
+  const [dashAno, setDashAno] = useState(new Date().getFullYear())
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [chatOpen, setChatOpen] = useState(false)
+  const [refreshKey, setRefreshKey] = useState(0)
+  const notif = useNotifications(user)
+  const [showTutorial, setShowTutorial] = useState(false)
+  useEffect(() => { if (!user) return; const seen = localStorage.getItem('lunaris.tutorial.' + user.uid); if (!seen) { const t = setTimeout(() => setShowTutorial(true), 800); return () => clearTimeout(t) } }, [user?.uid])
+  const titles = { dashboard:'Painel Financeiro', calendario:'Calendário', ativos:'Ativos', contas:'Contas', metas:'Metas', uber:'Renda Extra', reforma:'Planejamento', simulador:'Simulador' }
+  const Page = { dashboard: () => html`<${Dashboard} ano=${dashAno} setAno=${setDashAno} key=${refreshKey}/>`, calendario: () => html`<${Calendario} key=${refreshKey}/>`, ativos: () => html`<${Ativos} key=${refreshKey}/>`, contas: () => html`<${Contas} key=${refreshKey}/>`, metas: () => html`<${Metas} key=${refreshKey}/>`, uber: () => html`<${Uber} key=${refreshKey}/>`, reforma: () => html`<${Reforma} key=${refreshKey}/>`, simulador: () => html`<${Simulador} key=${refreshKey}/>` }[tab]
+  const handleAction = (action) => { if (action.type==='navigate') setTab(action.tab); if (action.type==='refresh') setRefreshKey(k=>k+1) }
+  return html`<div class="min-h-screen flex flex-col relative" style=${{background: theme==='dark' ? 'linear-gradient(180deg,#0B0F1A 0%,#131826 50%,#0B0F1A 100%)' : '#f6f8fc'}}>
+    ${theme === 'dark' && html`<div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+      <div class="absolute -top-32 -left-32 w-[400px] h-[400px] rounded-full blur-3xl opacity-15" style=${{background:'#00F0FF'}}></div>
+      <div class="absolute top-1/2 -right-40 w-[500px] h-[500px] rounded-full blur-3xl opacity-15" style=${{background:'#7B5CFF'}}></div>
+    </div>`}
+    <${Drawer} open=${drawerOpen} onClose=${()=>setDrawerOpen(false)} tab=${tab} setTab=${setTab} theme=${theme} setTheme=${setTheme} user=${user} logout=${logout} onShowTutorial=${()=>setShowTutorial(true)}/>
+    <header class="relative z-30 glass border-b border-white/5">
+      <div class="max-w-6xl mx-auto px-3 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onClick=${()=>setDrawerOpen(true)} aria-label="Abrir menu" class="p-2 rounded-lg hover:bg-white/5 text-slate-300 smooth">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <button onClick=${()=>setTab('dashboard')} class="flex items-center gap-2 smooth hover:opacity-80" title="Ir para Painel Financeiro"><${Logo} size=${32}/><div class="leading-tight text-left"><div class="font-display font-extrabold tracking-hero text-sm md:text-base gradient-text">LUNARIS</div><div class="text-[8px] text-brand-400 tracking-premium -mt-0.5">FINANCE CONTROL</div></div></button>
+        </div>
+        <div class="hidden md:block text-xs tracking-premium text-slate-400 uppercase">${titles[tab]}</div>
+        <div class="flex items-center gap-1">
+          <${NotificationsButton} items=${notif.items} permission=${notif.permission} askPermission=${notif.askPermission}/>
+          <button onClick=${()=>setTheme(theme==='dark'?'light':'dark')} class="p-2 rounded-lg hover:bg-white/5 text-slate-300 smooth" aria-label="Trocar tema">${theme==='dark' ? Icon.sun(18) : Icon.moon(18)}</button>
+          ${user?.photoURL ? html`<img src=${user.photoURL} alt="" class="w-8 h-8 rounded-full border border-white/20" title=${user.email}/>` : html`<div class="w-8 h-8 rounded-full gradient-cb text-white flex items-center justify-center font-bold text-sm" title=${user?.email}>${(user?.displayName||user?.email||'?')[0].toUpperCase()}</div>`}
+        </div>
+      </div>
+    </header>
+    <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 py-6"><${Page}/></main>
+    <footer class="relative z-10 text-center text-xs text-slate-500 py-4">Lunaris · Finance Control · feito com 💜</footer>
+    <${AssistantButton} open=${chatOpen} onClick=${()=>setChatOpen(!chatOpen)}/>
+    <${Assistant} open=${chatOpen} onClose=${()=>setChatOpen(false)} user=${user} onAction=${handleAction}/>
+    ${showTutorial && html`<${Tutorial} user=${user} onClose=${()=>setShowTutorial(false)}/>`}
+  </div>`
+}
+
+function App() {
+  const { user, loading } = useAuth()
+  if (loading) return html`<div class="min-h-screen flex items-center justify-center text-slate-400 bg-bg-deep">Carregando…</div>`
+  if (!user) return html`<${Landing}/>`
+  return html`<${AppShell}/>`
+}
+
+createRoot(document.getElementById('root')).render(html`<${AuthProvider}><${App}/><//>`)
+setTimeout(() => { const boot=document.getElementById('boot'); if (boot) { boot.classList.add('gone'); setTimeout(()=>boot.remove(), 700) } }, 600)
+</script>
+</body>
+</html>
